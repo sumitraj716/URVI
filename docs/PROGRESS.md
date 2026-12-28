@@ -10,3 +10,7 @@ Phase 1 is next. No application features are complete. The earlier prototype was
 - External dependencies for the next phase include Python, Node.js and PostgreSQL. No application packages or credentials are required for this baseline.
 
 Next implement and verify FastAPI and React initialization. Record the commit and tests before proceeding to PostgreSQL and Alembic. Release and live URL remain pending.
+
+## GitHub publication
+
+Published the planning baseline in [sumitraj716/URVI](https://github.com/sumitraj716/URVI). GitHub reported public visibility and main as the default branch. The remote main commit matched local commit 991b300 after the initial push. Updated this log and CODEX_EVIDENCE_PACK.md. Phase 1 remains next.

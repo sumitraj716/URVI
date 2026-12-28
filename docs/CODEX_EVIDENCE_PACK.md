@@ -10,3 +10,8 @@
 ## Future entries
 
 For each milestone record phase, task, development model, changes, commit reference, checks and observed results, limitations and any public screenshots or release links. List application models separately when actually tested. Omit credentials, private prompts and personal data.
+
+## Repository publication
+
+- OpenAI Codex (GPT-6) published [the planning baseline](https://github.com/sumitraj716/URVI/commit/991b30022281d9c54983e5d0c1b547a3d7ec89ea) using Git and GitHub CLI.
+- Verified public visibility, the default branch and matching local and remote commit IDs. This stage covers version control only.
