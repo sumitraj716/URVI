@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import Inventory from './Inventory.jsx'
 import Profile from './Profile.jsx'
 import { auth } from './auth.js'
 
@@ -7,6 +8,7 @@ const field = 'mt-1 block w-full rounded-xl border border-green-950/20 bg-stone-
 
 export default function Account() {
   const [user, setUser] = useState(null)
+  const [stock, showStock] = useState(false)
   const [register, setRegister] = useState(false)
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState('')
@@ -17,6 +19,7 @@ export default function Account() {
     try {
       setUser(await auth(action, credentials))
       setRegister(false)
+      showStock(false)
     } catch (err) {
       setError(err.constructor === Error ? err.message : 'Connection failed. Please try again.')
     } finally {
@@ -40,7 +43,12 @@ export default function Account() {
         <div className="space-y-4 text-center">
           <h2 className="break-all text-2xl font-bold">नमस्ते, {user.username}!</h2>
           <p>Signed in as <strong>{user.role === 'kisan' ? 'Kisan' : 'Vyapari'}</strong></p>
-          <Profile key={user.id} user={user} />
+          <nav className="flex rounded-full bg-stone-100 p-1 text-sm font-semibold">
+            {['My profile', user.role === 'kisan' ? 'Find fertilizer' : 'Inventory'].map((label, i) =>
+              <button key={label} aria-pressed={stock === Boolean(i)} onClick={() => showStock(Boolean(i))}
+                className="flex-1 rounded-full py-3 aria-pressed:bg-white aria-pressed:shadow-sm">{label}</button>)}
+          </nav>
+          {stock ? <Inventory key={user.id} user={user} /> : <Profile key={user.id} user={user} />}
           <button className="cursor-pointer p-2 font-semibold underline underline-offset-4" disabled={busy} onClick={() => run('logout')}>Sign out</button>
         </div>
       ) : (

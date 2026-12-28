@@ -88,6 +88,7 @@ export default function Profile({ user }) {
             </div>
           ))}
         </dl>
+        {reviewing && !farm && saved && <p className="text-sm">Saving hides shared stock until you share it again in Inventory.</p>}
         {reviewing ? <div className="flex gap-3">
           <button className={primary} disabled={mode === 'saving'} onClick={() => sync({
             version: saved?.version ?? 0, confirmed: true, details: draft,

@@ -5,7 +5,7 @@ from decimal import Decimal
 from enum import StrEnum
 from uuid import UUID, uuid4
 
-from sqlalchemy import CheckConstraint, DateTime, Enum, ForeignKey, Numeric, String, func
+from sqlalchemy import CheckConstraint, DateTime, Enum, ForeignKey, Numeric, String, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.database import Base
@@ -73,4 +73,43 @@ class ProfileEvent(Base):
     )
     role: Mapped[str] = mapped_column(String(8))
     version: Mapped[int]
+    saved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class StockItem(Base):
+    __tablename__ = "stock_items"
+    __table_args__ = (
+        UniqueConstraint("owner_id", "name_key", "bag_kg", name="unique_shop_pack"),
+        CheckConstraint("bag_kg > 0 AND bags >= 0 AND threshold >= 0", name="stock_bounds"),
+        CheckConstraint("price_inr > 0", name="positive_price"),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    owner_id: Mapped[UUID] = mapped_column(
+        ForeignKey("urvi.accounts.id", ondelete="CASCADE")
+    )
+    name: Mapped[str] = mapped_column(String(100))
+    name_key: Mapped[str]
+    bag_kg: Mapped[Decimal] = mapped_column(Numeric(7, 3))
+    bags: Mapped[int]
+    threshold: Mapped[int]
+    price_inr: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
+    shared_profile_version: Mapped[int | None]
+    archived: Mapped[bool]
+    version: Mapped[int]
+
+
+class StockEvent(Base):
+    __tablename__ = "stock_events"
+    __table_args__ = (UniqueConstraint("item_id", "version", name="unique_stock_revision"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    item_id: Mapped[UUID] = mapped_column(
+        ForeignKey("urvi.stock_items.id", ondelete="CASCADE")
+    )
+    version: Mapped[int]
+    action: Mapped[str] = mapped_column(String(20))
+    delta: Mapped[int]
+    balance: Mapped[int]
+    reason: Mapped[str] = mapped_column(String(160))
     saved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
