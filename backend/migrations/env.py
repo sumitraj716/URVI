@@ -4,6 +4,7 @@ from alembic import context
 from sqlalchemy.engine import Connection
 
 from backend.database import Base, SCHEMA, engine
+from backend import models  # Register account and session metadata for autogeneration.
 
 
 def include_name(name: str | None, type_: str, parent_names: dict) -> bool:
