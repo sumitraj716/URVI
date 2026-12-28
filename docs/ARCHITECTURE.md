@@ -12,6 +12,25 @@ FastAPI and Alembic share the SQLAlchemy engine in backend/database.py. It uses 
 
 The API never runs migrations on startup. The React page still checks only process liveness. See [database schema](DATABASE_SCHEMA.md) for storage and migration conventions.
 
+## Phase 1, step 3
+
+React's Account component uses the same-origin API client in frontend/src/auth.js. FastAPI routes in backend/auth_routes.py delegate credentials and sessions to backend/auth.py. SQLAlchemy models reside in backend/models.py. Use the [account setup instructions](../README.md) to create either role.
+
+| Endpoint | Policy |
+| --- | --- |
+| POST /api/auth/register | Accept only username and password. Create Kisan and session atomically. Return 201 or 409 for a taken name. |
+| POST /api/auth/login | Authenticate either role. Return 200 or a generic 401. |
+| POST /api/auth/logout | Revoke the cookie's session and clear the cookie. Return 204 even if already signed out. |
+| GET /api/auth/me | Return only the authenticated account ID, username and role. |
+| GET /api/kisan/me | Kisan identity only |
+| GET /api/vyapari/me | Vyapari identity only |
+
+All authentication writes require `X-URVI-Request: 1` and reject a mismatched Origin when present. Vite preserves the original Host and has CORS disabled. Login and registration together allow 20 attempts per client address per minute per process. Local Vite clients may share a proxy address. Request validation errors omit submitted input. API responses use no-store.
+
+The server issues a random eight-hour session cookie scoped to /api with HttpOnly and SameSite Strict. Secure is enabled except for HTTP loopback development. Each successful login or registration replaces the incoming session. Logout deletes the database row. Requests join the session to the current active account and reject absent, expired or revoked sessions with 401. A valid account with the wrong role receives 403.
+
+Use current_identity or require_role from backend/auth_routes.py on future endpoints. Always scope queries by authenticated owner as well as role. Each tab displays the last fetched identity until refresh or a local action. The server rechecks each protected request.
+
 ## Planned
 
-Authentication will establish identity and role on the server. Later phases add business services, LangGraph orchestration and speech adapters. All writes must pass through validated, authorized backend services.
+Later phases add business services, LangGraph orchestration and speech adapters. All writes must pass through validated, authorized backend services.

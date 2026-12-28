@@ -29,3 +29,11 @@ For each milestone record phase, task, development model, changes, commit refere
 - Verified a fresh dependency install, 8 backend tests, 7 frontend tests and a production build. PostgreSQL 17.12 reported revision 0001 at head. Alembic detected no pending model changes.
 - The disposable database test exercised initial and repeated upgrades, revision mismatch, refusal to drop a nonempty schema, downgrade and re-upgrade. During a real local database stop the Vite proxy returned 503 for readiness and 200 for liveness. Readiness returned to 200 after database restart without restarting the API.
 - Reproduce with the README verification commands. Scope is local database infrastructure. No external database, user authentication or deployment was tested.
+
+## Phase 1, step 3 — Authentication and role checks
+
+- OpenAI Codex (GPT-6) implemented [accounts, server-side sessions and the sign-in interface](https://github.com/sumitraj716/URVI/commit/6766fb4d881d1415c3bd2e0c855cca42b0cc0dab). No application model was invoked.
+- Clean install and dependency checks passed. Verified migration 0002 at head, rollback and re-upgrade, no pending model drift, 8 backend tests, 9 database integration tests, 11 frontend tests and a production build.
+- PostgreSQL tests covered both roles, unauthorized and wrong-role requests, duplicate registration, login errors, session switching, revocation, expiry, disabled accounts, separate farmers, validation redaction, origin checks and throttling.
+- The Kisan browser flow exposed an origin mismatch. Preserving Host fixed the proxy. Confirmed registration, reload, sign-out, fresh login and signed-out reload. Added a live proxy regression check. See README for reproduction.
+- Vyapari was tested through the provisioning function and API. No public deployment, full security review or commerce authorization testing was performed.

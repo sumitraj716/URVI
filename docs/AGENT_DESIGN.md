@@ -3,3 +3,7 @@
 Phase 3 will introduce LangGraph orchestration with role-specific validated tools. Kisan handles farmer discovery and bookings. Vyapari handles the authenticated retailer’s inventory, orders and sales. The backend enforces permissions and requires explicit confirmation for consequential writes. Models never execute SQL.
 
 Plan for interchangeable Groq and Ollama providers. Phase 4 covers speech, regional-language evaluation and fallback. Both roles share URVI’s warm female identity. See PROJECT_CONTEXT.md for detailed requirements. No agents are implemented yet.
+
+## Identity boundary established in Phase 1
+
+Future tools must accept the authenticated identity from the backend. Use Role.kisan and Role.vyapari from backend/models.py and the server dependencies in backend/auth_routes.py. Never take identity or role from chat text or model output. Keep passwords, cookies and session digests out of prompts. Profile and retailer ownership checks still need to be implemented with their respective services.

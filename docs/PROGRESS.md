@@ -1,6 +1,16 @@
 # Progress
 
-## Current milestone — Phase 1, step 2
+## Current milestone — Phase 1 complete
+
+[Implementation 6766fb4](https://github.com/sumitraj716/URVI/commit/6766fb4d881d1415c3bd2e0c855cca42b0cc0dab) adds Kisan registration, operator-provisioned Vyapari accounts, sign-in, restoration, sign-out, session revocation and server-side role checks.
+
+- Backend changes cover auth.py, auth_routes.py, create_vyapari.py, models.py, main.py, requirements.txt, migration environment and 0002, integration_auth.py and scripts/test_migrations.sh. Added argon2-cffi and its bindings.
+- Frontend changes cover Account.jsx, auth.js, auth.test.js, main.jsx, index.html, vite.config.js and check-proxy.js. Updated README, architecture, agent design, schema, roadmap, decisions, progress and evidence.
+- Passed 8 backend unit/API tests, 9 disposable PostgreSQL authentication tests, 11 frontend tests, clean Python install, pip check, migration round trip, schema check, production build and live proxy checks. Verified Kisan registration, reload, logout, login and logout persistence in the browser. Removed the temporary account. Vyapari provisioning and access were tested via CLI function and HTTP API.
+- Fixed a proxy Host mismatch found during browser testing. No known blocking failures. Current limitations include shared per-process throttling, stale display in other tabs until reload, no account recovery or verified dealer onboarding and local-only testing.
+- Next start Phase 2 with farmer and retailer profiles tied to authenticated account IDs. Test ownership across accounts of the same role. No live application release yet.
+
+## Phase 1, step 2
 
 [Implementation d102213](https://github.com/sumitraj716/URVI/commit/d1022132fd20c96ee2e1d4cc3bbcfd606f003ea8) adds a fresh PostgreSQL development cluster, shared SQLAlchemy engine, Alembic baseline and independent readiness endpoint. The retired demo was left untouched.
 

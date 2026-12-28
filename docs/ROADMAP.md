@@ -3,7 +3,7 @@
 ## Phase 1 — Project foundation
 - [x] Initialize FastAPI and React
 - [x] Configure PostgreSQL and Alembic
-- [ ] Implement authentication and roles
+- [x] Implement authentication and roles
 
 ## Phase 2 — Business services
 - [ ] Farmer and retailer profiles

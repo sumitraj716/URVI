@@ -8,7 +8,7 @@
 
 ## Open decisions
 
-Authentication mechanism, database schema, voice configuration and release hosting remain undecided. Record proposals separately from accepted decisions.
+Business schemas, retailer verification, recovery, voice configuration and release hosting remain undecided. Record proposals separately from accepted decisions.
 
 ## Adopted in Phase 1, step 1
 
@@ -22,3 +22,10 @@ Authentication mechanism, database schema, voice configuration and release hosti
 - SQLAlchemy provides pooled database access and model metadata. Alembic manages explicit, versioned DDL. Psycopg 3 is the PostgreSQL driver, with binary wheels for local setup. Mako and MarkupSafe are Alembic dependencies.
 - Keep the connection search path at public for stable Alembic version tracking. Qualify application objects under urvi to avoid ambiguity with the same-named login. Start with an empty namespace so authentication design remains open for step 3.
 - Keep readiness separate from liveness to distinguish database outages from API process failures.
+
+## Adopted in Phase 1, step 3
+
+- Start with username and password authentication to avoid a hosted identity dependency. Allow Kisan self-registration. Reserve Vyapari creation for a trusted operator until dealer verification is designed.
+- Use argon2-cffi for Argon2id password storage. Use opaque PostgreSQL sessions for immediate logout and fresh role checks. The eight-hour lifetime and process-local throttling are development defaults.
+- Keep the browser and API same-origin. Preserve Host through Vite for Origin checks. Require a custom header on authentication writes. Never persist credentials or tokens in browser storage accessible to React.
+- Before public deployment, review HTTPS and proxy configuration, shared throttling, account recovery, credential policy, session administration, audit records and retailer approval.
