@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import Profile from './Profile.jsx'
 import { auth } from './auth.js'
 
 const primary = 'w-full rounded-full bg-[#164933] p-3 font-semibold text-white hover:bg-green-900 disabled:opacity-50'
@@ -39,7 +40,8 @@ export default function Account() {
         <div className="space-y-4 text-center">
           <h2 className="break-all text-2xl font-bold">नमस्ते, {user.username}!</h2>
           <p>Signed in as <strong>{user.role === 'kisan' ? 'Kisan' : 'Vyapari'}</strong></p>
-          <button className={primary} disabled={busy} onClick={() => run('logout')}>Sign out</button>
+          <Profile key={user.id} user={user} />
+          <button className="cursor-pointer p-2 font-semibold underline underline-offset-4" disabled={busy} onClick={() => run('logout')}>Sign out</button>
         </div>
       ) : (
         <form onSubmit={submit} className="space-y-4">

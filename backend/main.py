@@ -11,9 +11,11 @@ from pydantic import BaseModel
 
 from backend.auth_routes import router
 from backend.database import database_ready
+from backend.profiles import router as profile_router
 
 app = FastAPI(title="URVI API")
 app.include_router(router)
+app.include_router(profile_router)
 
 
 @app.exception_handler(RequestValidationError)
