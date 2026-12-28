@@ -39,3 +39,10 @@ Each profile table uses account_id as its primary key and a cascading foreign ke
 - profile_events records a generated ID, indexed account_id, role, version and timestamp for each accepted save. It contains no name, address or crop values. Account deletion cascades to events.
 
 Writes lock the account row before checking profile version so concurrent first saves are serialized. The service rechecks active status and role, compares the version, increments it and records an event in the same transaction. First save is version 1. There are no seed profiles. Downgrading to 0002 removes profile and event data.
+
+## Revision 0004 — Stock and history
+
+- urvi.stock_items uses a UUID primary key and cascading owner_id reference to accounts. A unique constraint covers owner_id, whitespace-normalized case-folded name_key and bag_kg (positive NUMERIC(7,3)). The display name is limited to 100 characters. Bags and threshold are nonnegative integers. Optional price_inr is positive NUMERIC(10,2). Other columns are archived, version and nullable shared_profile_version.
+- urvi.stock_events references the item with cascading deletion. Each item/version pair is unique. Events record action, signed bag delta, resulting balance, reason and database timestamp. Settings events indicate sharing state but do not reconstruct past prices and thresholds.
+- Writes lock the account first, then the existing item. Creation starts at version 1. Edits must match the stored version. A successful change and its event commit together. A rejected change leaves the previous balance and history intact. Archiving preserves history. Account deletion cascades to stock and events.
+- This revision introduces no fixtures. Downgrading below 0004 removes inventory and history.

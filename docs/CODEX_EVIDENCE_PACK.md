@@ -45,3 +45,11 @@ For each milestone record phase, task, development model, changes, commit refere
 - Two users per role tested isolation. Concurrent farmer writes yielded one successful save and one conflict per version, with only accepted saves recorded. Tests also covered invalid details, missing permissions, unconfirmed writes and account deletion.
 - Browser checks used a temporary local account with fictional details. Created and reloaded a Hindi farm profile, cancelled an edit, signed out and reassigned the test account locally to Vyapari. Verified a blank shop form and persisted shop details after confirmation. Removed the temporary account. Reproduction steps are in README.
 - Checks cover private local profiles only. Retailer verification, inventory, public discovery and deployment remain outside this milestone.
+
+## Phase 2, step 2 — Fertilizer inventory
+
+- OpenAI Codex (GPT-6) implemented [stock management and farmer availability](https://github.com/sumitraj716/URVI/commit/f199f23485b93ef7fb25225120d622bc504070bf). No application model was invoked.
+- Passed 8 backend unit/API tests, 20 PostgreSQL integration tests and 23 frontend tests. Verified revision 0004, migration reversal and reapplication, no pending schema drift, pip check, readiness, proxy checks and production build.
+- Covered retailer isolation, role checks, invalid and duplicate packs, competing removals, event balances, archive and restore, profile changes, unsharing, zero stock and restocking. An initial create/read mismatch in decimal formatting was corrected and retested.
+- Browser verification used two temporary local accounts and simulated stock. A retailer opened eight bags, removed three, saw the alert at five, enabled sharing and inspected history. A separate farmer found the pack by PIN without private shop fields. Both temporary accounts and their test data were removed.
+- Reproduce via README. No production or live-commerce validation was performed.

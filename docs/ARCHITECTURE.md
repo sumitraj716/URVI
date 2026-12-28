@@ -47,3 +47,19 @@ React Profile.jsx loads the signed-in account's profile via profile.js. Edits st
 GET returns null before setup, otherwise an object containing version and details. The client sends X-URVI-Account with the UUID from /api/auth/me to detect account switches. This expectation is optional for GET and mandatory for PUT. It never selects another account.
 
 PUT requires X-URVI-Request set to 1, matching Origin when provided, and a full JSON replacement with details, integer version and boolean confirmed set to true. Use version 0 on creation, then the last saved version. A successful response contains the new version and details. The API returns 401 for missing sessions, 403 for role or account mismatch, 409 for stale data and 422 for invalid fields or missing confirmation. A stale edit must be re-entered after reload.
+
+## Phase 2, step 2 — Fertilizer inventory
+
+Inventory.jsx provides separate views for the signed-in role. inventory.js handles filtering, draft preparation and requests. backend/inventory_routes.py checks permissions and owns transaction boundaries. backend/inventory.py validates input, computes balances and records events. Review and confirmation occur before the client sends a write.
+
+| Route | Behavior |
+| --- | --- |
+| GET /api/vyapari/inventory | Own active and archived packs, including low-stock and sharing flags |
+| POST /api/vyapari/inventory | Create private pack with name, bag_kg, bags, threshold and optional price_inr |
+| PATCH /api/vyapari/inventory/{item_id} | Send current version and action. Receive or remove requires positive bags and reason. Settings replaces threshold, nullable price_inr and nullable shared_profile_version. Archive and restore change lifecycle state. |
+| GET /api/vyapari/inventory/{item_id}/history | Owner-only changes in descending revision order |
+| GET /api/kisan/availability | Shared in-stock packs of active retailers with current matching profile version |
+
+Retailer routes require X-URVI-Account matching the authenticated ID. Writes require the same origin guard as profiles, X-URVI-Request set to 1 and confirmed set to true. Foreign item IDs return 404. Business conflicts return 409. A stale client must refresh and review again. See /docs on the API server for exact schemas.
+
+Availability includes only item ID, product name, bag weight, bags, optional price, shop name, district and PIN. It excludes owner identifiers, full name, street address, reasons, thresholds and history. The service checks visibility on each request. Already fetched results can remain visible until refresh.

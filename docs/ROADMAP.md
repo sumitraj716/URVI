@@ -7,7 +7,7 @@
 
 ## Phase 2 — Business services
 - [x] Farmer and retailer profiles
-- [ ] Fertilizer inventory
+- [x] Fertilizer inventory
 - [ ] Booking lifecycle
 - [ ] Sales management
 

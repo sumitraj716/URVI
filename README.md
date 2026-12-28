@@ -3,7 +3,7 @@
 
 URVI is a planned voice-first agricultural assistant for farmers and fertilizer retailers in Bihar, India. The Kisan and Vyapari agents will help people discover fertilizer, manage stock and handle bookings in everyday Hindi, Bhojpuri and Hinglish.
 
-**Phase 2, step 1** — Farmers and retailers can sign in and manage private profiles. Inventory and booking workflows are pending. URVI has no official government integration.
+**Phase 2, step 2** — Retailers can manage stock and share selected packs with signed-in farmers. Booking and sales workflows are pending. URVI has no official government integration.
 
 ## Run locally
 
@@ -53,6 +53,16 @@ Sign in and complete the form for your role. Use fictional details while testing
 
 Choose **Review details** to check the draft. Choose **Go back** to correct it or **Confirm and save** to persist it. Reload to verify the saved profile. Choose **Edit profile** to change it or **Cancel** to discard edits. If another tab saved a newer version, reload and reapply your changes. Close other tabs on shared devices because they can still display previously loaded details.
 
+## Manage fertilizer stock
+
+Use fictional products and shop details for local testing. No stock is seeded.
+
+1. Sign in as Vyapari and open **Inventory → Add fertilizer**. Enter the name including grade, weight in kilograms per bag, opening bag count, low-stock threshold and optional price in rupees per bag. Review and confirm. New items are private.
+2. Use **Receive** for deliveries and **Remove** for corrections or losses. Enter whole bags and a reason. Review the resulting balance before saving. These adjustments do not record sales. **History** shows changes and balances. **Low stock** includes active items at or below their threshold.
+3. To share an item, complete the shop profile and open the item's **Settings**. Select **Share with signed-in farmers**, review the shop name, district and PIN, then confirm. Clear the checkbox to stop sharing. Saving the shop profile again requires re-enabling sharing for each pack.
+4. Sign in as Kisan and select **Find fertilizer**. Search by fertilizer, shop, district or PIN. Use **Refresh** for changes. Only shared packs with positive balances appear. An empty shared pack reappears after restocking unless sharing was disabled.
+5. Archive empty items to hide them from active inventory. Restore from **Archived** to reuse a pack privately. If stock changes during an edit, cancel, refresh and review the latest balance before retrying.
+
 ## Verify
 
 From the repository root with the local cluster running and migrated, run the following checks.
@@ -67,7 +77,7 @@ npm test
 npm run build
 ```
 
-With both development servers running, run `node check-proxy.js` from frontend/ to verify accepted and rejected origins. The migration script also runs the PostgreSQL authentication and profile tests against its disposable database.
+With both development servers running, run `node check-proxy.js` from frontend/ to verify accepted and rejected origins. The migration script also runs the PostgreSQL authentication, profile and inventory tests against its disposable database.
 
 Use `npm run preview` in frontend/ to test the built files locally with FastAPI running. Static hosting requires a separate reverse proxy for /api.
 

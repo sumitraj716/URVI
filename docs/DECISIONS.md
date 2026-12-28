@@ -36,3 +36,10 @@ Business schemas, retailer verification, recovery, voice configuration and relea
 - Collect a name and locality plus farm or shop details. Use one main crop and optional acreage as an initial scope. PIN codes are format-checked only. Avoid contact numbers, government identifiers and GPS coordinates at this stage.
 - Require an explicit review and confirm action, check the expected account and version on writes and record save metadata in the same transaction. This prevents stale tabs from silently overwriting newer data.
 - Public dealer listings, ownership verification and multiple farms or shops require future design decisions.
+
+## Adopted in Phase 2, step 2
+
+- Track whole bags by shop, product name including grade and bag weight. Product name and weight identify a pack and stay fixed. Archive empty items instead of deleting history. Restore privately. Use an optional INR price per bag and per-item inclusive low-stock threshold. The UI suggests five bags, which retailers can change.
+- Require a reason for receipts and removals. Record stock changes as signed deltas with server-calculated balances. No sales or reservations are inferred from these adjustments.
+- Default to private inventory. Allow explicit item-level sharing with authenticated farmers only. Bind consent to the reviewed shop profile revision so later profile edits cannot publish new details automatically. Sharing persists across restocking unless archived or revoked.
+- Distance ranking, verified dealer status, public listings, reservations and pricing policy remain open.

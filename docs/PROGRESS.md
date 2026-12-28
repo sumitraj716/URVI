@@ -1,6 +1,15 @@
 # Progress
 
-## Current milestone — Phase 2, step 1
+## Current milestone — Phase 2, step 2
+
+[Implementation f199f23](https://github.com/sumitraj716/URVI/commit/f199f23485b93ef7fb25225120d622bc504070bf) adds private stock management, adjustments, thresholds, history, archive/restore, optional availability sharing and farmer search.
+
+- Changed backend/main.py, models.py, inventory.py, inventory_routes.py, migration 0004, tests/db_case.py, integration_profiles.py and integration_inventory.py. Updated scripts/test_migrations.sh, frontend/src/Account.jsx, Profile.jsx, Inventory.jsx, inventory.js and inventory.test.js. Updated README, architecture, agent design, schema, decisions, roadmap, progress and evidence.
+- Passed 8 backend unit/API tests, 20 disposable PostgreSQL integration tests and 23 frontend tests. Pip check, migration round trip, schema comparison, readiness, proxy checks and Vite build passed. Development database at revision 0004. Verified both roles in the browser with temporary records and removed them.
+- Fixed inconsistent decimal serialization between initial save and reload. No known blocking failures. No new dependencies. Existing Python, PostgreSQL and Node environments remain required. Data is shop-reported, availability refresh is manual and search runs locally over the full response. No geographic distances, verified listings or live notifications.
+- Next implement the booking lifecycle. Define reservation and release rules before integrating with stock changes. Sales follow bookings.
+
+## Phase 2, step 1
 
 [Implementation 5d6eb69](https://github.com/sumitraj716/URVI/commit/5d6eb69d0ef4ed69b37bdf11d595dc261dc28695) adds authenticated farm and shop profiles, review and confirmation, owner-only reads and edits, stale-save detection and transactional event recording.
 

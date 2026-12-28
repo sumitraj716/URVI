@@ -7,3 +7,7 @@ Plan for interchangeable Groq and Ollama providers. Phase 4 covers speech, regio
 ## Identity boundary established in Phase 1
 
 Future tools must accept the authenticated identity from the backend. Use Role.kisan and Role.vyapari from backend/models.py and the server dependencies in backend/auth_routes.py. Never take identity or role from chat text or model output. Keep passwords, cookies and session digests out of prompts. Phase 2 profile reads use the session identity and current role. Future agents should call the owner-scoped service and select only fields needed for the task. Keep full names and addresses out of external prompts. Public dealer discovery requires its own approved data view.
+
+## Inventory boundary for future tools
+
+Use the Kisan availability projection for farmer stock queries. Only Vyapari may inspect private balances, alerts and history for the authenticated shop. Future tools must preserve the service's owner checks, confirmation, expected version and transaction boundary. Recheck stock before promising any booking. Never interpret a manual stock correction as a sale. No model or voice integration was added in this step.
