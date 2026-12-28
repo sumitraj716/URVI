@@ -22,3 +22,10 @@ For each milestone record phase, task, development model, changes, commit refere
 - Clean dependency installations and pip check passed. Python unittest passed 2/2 tests for the GET contract and rejected POST. Node passed 7/7 checks covering success, network errors, timeout, HTTP errors, invalid JSON, service identity and unhealthy status. Vite built the production assets.
 - Browser verification covered the development server, the production preview with FastAPI stopped and restarted, manual retry and a 360 × 740 viewport with no horizontal overflow. Reproduction steps are in README.md.
 - Scope is local API liveness. No database readiness, authorization, voice, agent or deployment claims are made.
+
+## Phase 1, step 2 — PostgreSQL and Alembic
+
+- OpenAI Codex (GPT-6) implemented [database configuration and readiness](https://github.com/sumitraj716/URVI/commit/d1022132fd20c96ee2e1d4cc3bbcfd606f003ea8). No application model was used.
+- Verified a fresh dependency install, 8 backend tests, 7 frontend tests and a production build. PostgreSQL 17.12 reported revision 0001 at head. Alembic detected no pending model changes.
+- The disposable database test exercised initial and repeated upgrades, revision mismatch, refusal to drop a nonempty schema, downgrade and re-upgrade. During a real local database stop the Vite proxy returned 503 for readiness and 200 for liveness. Readiness returned to 200 after database restart without restarting the API.
+- Reproduce with the README verification commands. Scope is local database infrastructure. No external database, user authentication or deployment was tested.

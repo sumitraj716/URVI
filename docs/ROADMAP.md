@@ -2,7 +2,7 @@
 
 ## Phase 1 — Project foundation
 - [x] Initialize FastAPI and React
-- [ ] Configure PostgreSQL and Alembic
+- [x] Configure PostgreSQL and Alembic
 - [ ] Implement authentication and roles
 
 ## Phase 2 — Business services

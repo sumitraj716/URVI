@@ -1,6 +1,15 @@
 # Progress
 
-## Current milestone — Phase 1, step 1
+## Current milestone — Phase 1, step 2
+
+[Implementation d102213](https://github.com/sumitraj716/URVI/commit/d1022132fd20c96ee2e1d4cc3bbcfd606f003ea8) adds a fresh PostgreSQL development cluster, shared SQLAlchemy engine, Alembic baseline and independent readiness endpoint. The retired demo was left untouched.
+
+- Changed .env.example, alembic.ini, backend/database.py, backend/main.py, backend/requirements.txt, backend/migrations/, backend/tests/ and scripts/. Updated README and the architecture, database, decisions, roadmap, progress and evidence documents.
+- Tested with PostgreSQL 17.12, SQLAlchemy 2.1.10, Alembic 1.20.1 and Psycopg 3.3.11. Fresh Python install, pip check, 8 backend tests, migration integration script, Alembic check, 7 frontend tests and Vite build passed.
+- Confirmed repeat startup, revision 0001 at head and API recovery after stopping and restarting PostgreSQL. No known blocking defects. Local scripts target Unix systems. External hosting and database credentials were not tested.
+- Next implement authentication and roles. No account or business tables exist yet. Deployment remains pending.
+
+## Phase 1, step 1
 
 FastAPI and React initialization is complete in [51caec1](https://github.com/sumitraj716/URVI/commit/51caec1bf451ed2653ef925230a1887b1c8a48f4). The entries below this milestone describe earlier planning work.
 
