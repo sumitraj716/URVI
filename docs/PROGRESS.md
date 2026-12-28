@@ -1,6 +1,15 @@
 # Progress
 
-## Current milestone — Phase 1 complete
+## Current milestone — Phase 2, step 1
+
+[Implementation 5d6eb69](https://github.com/sumitraj716/URVI/commit/5d6eb69d0ef4ed69b37bdf11d595dc261dc28695) adds authenticated farm and shop profiles, review and confirmation, owner-only reads and edits, stale-save detection and transactional event recording.
+
+- Changed backend/main.py, models.py, profiles.py, migration 0003 and tests/integration_profiles.py. Extended scripts/test_migrations.sh. Updated frontend/index.html, Account.jsx and added Profile.jsx, profile.js and profile.test.js. Updated README, architecture, agent design, schema, decisions, roadmap, progress and evidence.
+- Passed pip check, 8 backend unit/API tests, 13 PostgreSQL integration tests, 16 frontend tests, migration round trip, Alembic check, proxy checks and production build. Local revision is 0003. Verified both forms in a browser, including Hindi input, save and reload. Confirmed cancelled farmer edits were discarded. Removed the temporary test account and its records.
+- No new dependencies. Existing Python, PostgreSQL and Node environments remain required. No blocking failures observed. Another tab may display previously loaded data until refreshed. PIN and address data are self-reported. No dealer directory, identity verification or multi-farm support yet.
+- Next implement fertilizer inventory under Phase 2. Scope writes to authenticated retailers and test same-role isolation. Booking and sales remain pending.
+
+## Phase 1 complete
 
 [Implementation 6766fb4](https://github.com/sumitraj716/URVI/commit/6766fb4d881d1415c3bd2e0c855cca42b0cc0dab) adds Kisan registration, operator-provisioned Vyapari accounts, sign-in, restoration, sign-out, session revocation and server-side role checks.
 

@@ -3,7 +3,7 @@
 
 URVI is a planned voice-first agricultural assistant for farmers and fertilizer retailers in Bihar, India. The Kisan and Vyapari agents will help people discover fertilizer, manage stock and handle bookings in everyday Hindi, Bhojpuri and Hinglish.
 
-**Phase 1 complete** — FastAPI, React, PostgreSQL, Alembic and role-based authentication are running locally. Profiles and commerce workflows are planned for Phase 2. URVI has no official government integration.
+**Phase 2, step 1** — Farmers and retailers can sign in and manage private profiles. Inventory and booking workflows are pending. URVI has no official government integration.
 
 ## Run locally
 
@@ -40,9 +40,18 @@ Use test accounts and unique passwords. No accounts are seeded. A username uses 
 
 - **Kisan** — Select **Create a Kisan account**, enter your credentials and confirm creation. The browser signs in immediately.
 - **Vyapari** — From a trusted terminal at the project root, run `.venv/bin/python -m backend.create_vyapari`. Enter a new username and type the password twice at the hidden prompts. Sign in using those credentials. Public registration cannot grant retailer access.
-- Reload to restore the session. **Sign out** revokes the current session. Sign out before sharing the device. The form displays the role, with no profile or booking data yet.
+- Reload to restore the session. **Sign out** revokes the current session. Sign out before sharing the device.
 
 This setup is for local development. The database trusts processes under the same OS user. Retailer provisioning assumes a trusted operator. Recovery, verified retailer onboarding and production deployment are pending.
+
+## Manage a private profile
+
+Sign in and complete the form for your role. Use fictional details while testing.
+
+- **Kisan** — Enter full name, village, district, six-digit PIN code and main crop. Acres are optional, positive and allow up to three decimal places.
+- **Vyapari** — Enter full name, shop name, shop address, district and six-digit PIN code. This does not publish a dealer listing or verify the shop.
+
+Choose **Review details** to check the draft. Choose **Go back** to correct it or **Confirm and save** to persist it. Reload to verify the saved profile. Choose **Edit profile** to change it or **Cancel** to discard edits. If another tab saved a newer version, reload and reapply your changes. Close other tabs on shared devices because they can still display previously loaded details.
 
 ## Verify
 
@@ -58,7 +67,7 @@ npm test
 npm run build
 ```
 
-With both development servers running, run `node check-proxy.js` from frontend/ to verify accepted and rejected origins. The migration script also runs the PostgreSQL authentication tests against its disposable database.
+With both development servers running, run `node check-proxy.js` from frontend/ to verify accepted and rejected origins. The migration script also runs the PostgreSQL authentication and profile tests against its disposable database.
 
 Use `npm run preview` in frontend/ to test the built files locally with FastAPI running. Static hosting requires a separate reverse proxy for /api.
 

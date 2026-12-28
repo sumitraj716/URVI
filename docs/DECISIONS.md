@@ -29,3 +29,10 @@ Business schemas, retailer verification, recovery, voice configuration and relea
 - Use argon2-cffi for Argon2id password storage. Use opaque PostgreSQL sessions for immediate logout and fresh role checks. The eight-hour lifetime and process-local throttling are development defaults.
 - Keep the browser and API same-origin. Preserve Host through Vite for Origin checks. Require a custom header on authentication writes. Never persist credentials or tokens in browser storage accessible to React.
 - Before public deployment, review HTTPS and proxy configuration, shared throttling, account recovery, credential policy, session administration, audit records and retailer approval.
+
+## Adopted in Phase 2, step 1
+
+- Start with one private profile per account per role. Separate farm and shop tables keep their required fields distinct. A role change does not copy or delete previous profile data. Only the active role's profile is accessible.
+- Collect a name and locality plus farm or shop details. Use one main crop and optional acreage as an initial scope. PIN codes are format-checked only. Avoid contact numbers, government identifiers and GPS coordinates at this stage.
+- Require an explicit review and confirm action, check the expected account and version on writes and record save metadata in the same transaction. This prevents stale tabs from silently overwriting newer data.
+- Public dealer listings, ownership verification and multiple farms or shops require future design decisions.

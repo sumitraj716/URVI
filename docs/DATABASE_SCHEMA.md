@@ -28,4 +28,14 @@ Alembic records revisions in public.alembic_version. The initial migration creat
 
 All columns are required. The application generates UUIDs and normalizes usernames. Passwords use Argon2id. Only SHA-256 digests of random session tokens are stored. The browser receives the opaque token in a cookie. Successful sign-ins and registrations also remove expired sessions. Multiple devices may hold separate sessions. Disabling an account blocks requests while inactive. Revoke its sessions before reactivation if prior tokens must stay invalid.
 
-Downgrading below 0002 drops both tables and destroys account data. Use the disposable test database for round trips. There are no seed accounts, profile tables or sales records.
+Downgrading below 0002 drops both tables and destroys account data. Use the disposable test database for round trips. Revision 0002 seeds no accounts or business records.
+
+## Revision 0003 — Private profiles
+
+Each profile table uses account_id as its primary key and a cascading foreign key to accounts.id. Common required fields are full_name (100 characters), district (80), pin_code (6) and integer version. Role checks restrict which table the account can access.
+
+- farmer_profiles adds village (100), main_crop (80) and optional positive area_acres NUMERIC(10,3).
+- retailer_profiles adds shop_name (120) and shop_address (240).
+- profile_events records a generated ID, indexed account_id, role, version and timestamp for each accepted save. It contains no name, address or crop values. Account deletion cascades to events.
+
+Writes lock the account row before checking profile version so concurrent first saves are serialized. The service rechecks active status and role, compares the version, increments it and records an event in the same transaction. First save is version 1. There are no seed profiles. Downgrading to 0002 removes profile and event data.

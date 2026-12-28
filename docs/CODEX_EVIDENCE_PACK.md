@@ -37,3 +37,11 @@ For each milestone record phase, task, development model, changes, commit refere
 - PostgreSQL tests covered both roles, unauthorized and wrong-role requests, duplicate registration, login errors, session switching, revocation, expiry, disabled accounts, separate farmers, validation redaction, origin checks and throttling.
 - The Kisan browser flow exposed an origin mismatch. Preserving Host fixed the proxy. Confirmed registration, reload, sign-out, fresh login and signed-out reload. Added a live proxy regression check. See README for reproduction.
 - Vyapari was tested through the provisioning function and API. No public deployment, full security review or commerce authorization testing was performed.
+
+## Phase 2, step 1 — Farmer and retailer profiles
+
+- OpenAI Codex (GPT-6) implemented [private profile management](https://github.com/sumitraj716/URVI/commit/5d6eb69d0ef4ed69b37bdf11d595dc261dc28695). No application model was invoked.
+- Verified 8 backend unit/API tests, 13 PostgreSQL integration tests and 16 frontend tests. Migration 0003 round trip, metadata check, pip check, live proxy checks and Vite build passed.
+- Two users per role tested isolation. Concurrent farmer writes yielded one successful save and one conflict per version, with only accepted saves recorded. Tests also covered invalid details, missing permissions, unconfirmed writes and account deletion.
+- Browser checks used a temporary local account with fictional details. Created and reloaded a Hindi farm profile, cancelled an edit, signed out and reassigned the test account locally to Vyapari. Verified a blank shop form and persisted shop details after confirmation. Removed the temporary account. Reproduction steps are in README.
+- Checks cover private local profiles only. Retailer verification, inventory, public discovery and deployment remain outside this milestone.

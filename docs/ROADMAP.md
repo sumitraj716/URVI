@@ -6,7 +6,7 @@
 - [x] Implement authentication and roles
 
 ## Phase 2 — Business services
-- [ ] Farmer and retailer profiles
+- [x] Farmer and retailer profiles
 - [ ] Fertilizer inventory
 - [ ] Booking lifecycle
 - [ ] Sales management
