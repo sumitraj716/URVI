@@ -53,3 +53,11 @@ For each milestone record phase, task, development model, changes, commit refere
 - Covered retailer isolation, role checks, invalid and duplicate packs, competing removals, event balances, archive and restore, profile changes, unsharing, zero stock and restocking. An initial create/read mismatch in decimal formatting was corrected and retested.
 - Browser verification used two temporary local accounts and simulated stock. A retailer opened eight bags, removed three, saw the alert at five, enabled sharing and inspected history. A separate farmer found the pack by PIN without private shop fields. Both temporary accounts and their test data were removed.
 - Reproduce via README. No production or live-commerce validation was performed.
+
+## Phase 2, step 3 — Booking lifecycle
+
+- OpenAI Codex (GPT-6) implemented [reservations, role-scoped history and pickup](https://github.com/sumitraj716/URVI/commit/ecbcdf8e74cc06e1de443e207601fbd7696c166c). No application model was invoked.
+- Passed 8 backend unit/API tests, 29 PostgreSQL integration tests and 28 frontend tests. Verified revision 0005, upgrade and rollback, refusal to downgrade with active holds, dependency consistency, schema drift check, proxy origin checks, readiness and Vite production build.
+- Verified access denial, confirmation, stale requests, hidden listings, duplicate prevention, price snapshots, release, invalid codes, replay rejection and the event sequence. Last-stock races and simultaneous cancellation and pickup each had one successful outcome.
+- Browser test used two temporary accounts and three fictional bags. Confirming two bags left one available and two reserved. After acceptance, instructions, readiness and code-verified pickup, history showed collected with one available and zero reserved. Removed the temporary records. Reproduction steps are in README.
+- Verification was local. No sales, deployment, external verification or real-time notification claims are made.

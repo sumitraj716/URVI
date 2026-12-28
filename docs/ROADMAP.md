@@ -8,7 +8,7 @@
 ## Phase 2 — Business services
 - [x] Farmer and retailer profiles
 - [x] Fertilizer inventory
-- [ ] Booking lifecycle
+- [x] Booking lifecycle
 - [ ] Sales management
 
 ## Phase 3 — Agentic AI

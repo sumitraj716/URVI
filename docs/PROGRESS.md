@@ -1,6 +1,15 @@
 # Progress
 
-## Current milestone — Phase 2, step 2
+## Current milestone — Phase 2, step 3
+
+[Implementation ecbcdf8](https://github.com/sumitraj716/URVI/commit/ecbcdf8e74cc06e1de443e207601fbd7696c166c) adds confirmed reservations, role-specific booking actions, pickup instructions, one-time codes and active and historical booking views.
+
+- Backend changes cover booking_routes.py, bookings.py, inventory.py, main.py, models.py, migration 0005 and integration tests for bookings and inventory. Frontend changes cover Account.jsx, Inventory.jsx, Bookings.jsx, bookings.js and bookings.test.js. Updated scripts/test_migrations.sh, README, architecture, agent design, schema, decisions, roadmap, progress and evidence.
+- Passed 8 backend unit/API tests, 29 PostgreSQL integration tests and 28 frontend tests. Pip check, migration round trip, active-hold downgrade guard, Alembic check, readiness, proxy checks and Vite production build passed. Local revision is 0005. Verified the browser flow with two temporary accounts, then removed the accounts and simulated records.
+- No new dependencies beyond the current Python, PostgreSQL and Node stack. No blocking failures observed. Changes require refresh, holds have no expiry, and pickup codes are readable in the local database while ready. Production code protection, throttling and no-show handling remain open.
+- Next implement sales management. Link any collection sale uniquely to its booking and avoid deducting available stock again. Define how to handle packs without a listed price.
+
+## Phase 2, step 2
 
 [Implementation f199f23](https://github.com/sumitraj716/URVI/commit/f199f23485b93ef7fb25225120d622bc504070bf) adds private stock management, adjustments, thresholds, history, archive/restore, optional availability sharing and farmer search.
 

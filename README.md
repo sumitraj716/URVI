@@ -3,7 +3,7 @@
 
 URVI is a planned voice-first agricultural assistant for farmers and fertilizer retailers in Bihar, India. The Kisan and Vyapari agents will help people discover fertilizer, manage stock and handle bookings in everyday Hindi, Bhojpuri and Hinglish.
 
-**Phase 2, step 2** — Retailers can manage stock and share selected packs with signed-in farmers. Booking and sales workflows are pending. URVI has no official government integration.
+**Phase 2, step 3** — Farmers can book shared fertilizer and retailers can manage requests through collection. Sales management is pending. URVI has no official government integration.
 
 ## Run locally
 
@@ -63,6 +63,17 @@ Use fictional products and shop details for local testing. No stock is seeded.
 4. Sign in as Kisan and select **Find fertilizer**. Search by fertilizer, shop, district or PIN. Use **Refresh** for changes. Only shared packs with positive balances appear. An empty shared pack reappears after restocking unless sharing was disabled.
 5. Archive empty items to hide them from active inventory. Restore from **Archived** to reuse a pack privately. If stock changes during an edit, cancel, refresh and review the latest balance before retrying.
 
+## Book and collect fertilizer
+
+Use two separate browser sessions or sign out between roles. Start with a shared, in-stock pack as described above. Use **Refresh** on the Bookings tab to see the other account's changes.
+
+1. **Kisan** — Open **Find fertilizer → Book**, enter a whole number of bags, then select **Review booking**. Check the pack, shop, quantity and total if priced. **Confirm booking** creates a pending request and holds the bags immediately. If the listing changes, return to the results, refresh and review again.
+2. **Vyapari** — Open **Bookings → Active**. Match the reference and quantity. Confirm acceptance or rejection. After acceptance, choose **Mark ready**, enter pickup instructions for the farmer and confirm.
+3. **Kisan** — Wait for **Ready** before visiting. Show the booking reference and private 12-character URVI code only to the retailer at pickup. This code is for the local app only.
+4. **Vyapari** — Select **Confirm pickup** for that reference, enter the farmer's code and confirm the handover. Both parties can find the collected request under **History**.
+
+Only one active booking per farmer and pack is allowed. Farmers can cancel pending, accepted or ready requests before collection. Cancellation and rejection release the bags. Holds have no automatic expiry. Collection consumes the hold without a second deduction. No payment or sales record is created. After a connection error, check Bookings before retrying.
+
 ## Verify
 
 From the repository root with the local cluster running and migrated, run the following checks.
@@ -77,7 +88,7 @@ npm test
 npm run build
 ```
 
-With both development servers running, run `node check-proxy.js` from frontend/ to verify accepted and rejected origins. The migration script also runs the PostgreSQL authentication, profile and inventory tests against its disposable database.
+With both development servers running, run `node check-proxy.js` from frontend/ to verify accepted and rejected origins. The migration script also runs the PostgreSQL authentication, profile, inventory and booking tests against its disposable database.
 
 Use `npm run preview` in frontend/ to test the built files locally with FastAPI running. Static hosting requires a separate reverse proxy for /api.
 

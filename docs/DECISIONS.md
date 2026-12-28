@@ -43,3 +43,10 @@ Business schemas, retailer verification, recovery, voice configuration and relea
 - Require a reason for receipts and removals. Record stock changes as signed deltas with server-calculated balances. No sales or reservations are inferred from these adjustments.
 - Default to private inventory. Allow explicit item-level sharing with authenticated farmers only. Bind consent to the reviewed shop profile revision so later profile edits cannot publish new details automatically. Sharing persists across restocking unless archived or revoked.
 - Distance ranking, verified dealer status, public listings, reservations and pricing policy remain open.
+
+## Adopted in Phase 2, step 3
+
+- Hold whole bags immediately after farmer confirmation. This protects pending requests from overselling. Farmers may cancel any active request. Retailers may reject only pending requests. One active booking per farmer and pack avoids duplicates.
+- Require the listing revision at booking and expected status at each transition. Capture the reviewed shop details and price. Hiding a listing or editing a profile prevents new requests against stale details without invalidating existing reservations.
+- Use a one-time 12-character URVI pickup code and retailer-entered instructions. The code is an application handover check only. No government verification or payment is involved.
+- Manual refresh continues pending real-time updates. Expiry, retailer handling of no-shows, code-at-rest protection and dedicated attempt limits need decisions before production. Sales management remains separate.

@@ -62,4 +62,25 @@ Inventory.jsx provides separate views for the signed-in role. inventory.js handl
 
 Retailer routes require X-URVI-Account matching the authenticated ID. Writes require the same origin guard as profiles, X-URVI-Request set to 1 and confirmed set to true. Foreign item IDs return 404. Business conflicts return 409. A stale client must refresh and review again. See /docs on the API server for exact schemas.
 
-Availability includes only item ID, product name, bag weight, bags, optional price, shop name, district and PIN. It excludes owner identifiers, full name, street address, reasons, thresholds and history. The service checks visibility on each request. Already fetched results can remain visible until refresh.
+Availability includes only item ID, listing version, product name, bag weight, bags, optional price, shop name, district and PIN. It excludes owner identifiers, full name, street address, reasons, thresholds and history. The service checks visibility on each request. Already fetched results can remain visible until refresh.
+
+## Phase 2, step 3 — Booking lifecycle
+
+Inventory.jsx opens the reservation form in Bookings.jsx. The client uses bookings.js for authenticated requests. The backend separates HTTP handling in booking_routes.py from business rules in bookings.py. The server checks the session and X-URVI-Account expectation. Writes require the existing origin guard, X-URVI-Request set to 1 and confirmed set to true.
+
+| API | Purpose |
+| --- | --- |
+| GET /api/bookings | Return only the current farmer's requests or the current shop's bookings, newest first. |
+| POST /api/bookings | Farmer submits item_id, listing version and bags. Recheck active retailer, profile sharing, stock, version and duplicate status under locks. Return 201 for a pending hold. |
+| PATCH /api/bookings/{booking_id} | Submit action and expected_status. Ready requires instructions. Collect requires code. Return the updated receipt. |
+
+| Start | Actor and action | Result | Stock effect |
+| --- | --- | --- | --- |
+| Shared listing | Farmer books | Pending | Move available bags to reserved |
+| Pending | Retailer accepts | Accepted | Hold remains |
+| Pending | Retailer rejects | Rejected | Release hold |
+| Accepted | Retailer marks ready | Ready | Hold remains and code is issued |
+| Pending, accepted or ready | Farmer cancels | Cancelled | Release hold |
+| Ready | Retailer verifies pickup | Collected | Clear hold without changing available bags |
+
+Terminal states allow no more changes. Unauthorized roles get 403 and unrelated booking IDs return 404. Stale, duplicate, insufficient-stock and incorrect-code requests return 409. Validation failures return 422. The shop identifies requests by reference without receiving the farmer's private profile. Only the farmer receives the ready code. Collection or cancellation clears the code and instructions. Receipts use the booked price, with no total when unpriced. GET responses refresh on tab entry or manual refresh.

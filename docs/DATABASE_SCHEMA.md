@@ -46,3 +46,11 @@ Writes lock the account row before checking profile version so concurrent first 
 - urvi.stock_events references the item with cascading deletion. Each item/version pair is unique. Events record action, signed bag delta, resulting balance, reason and database timestamp. Settings events indicate sharing state but do not reconstruct past prices and thresholds.
 - Writes lock the account first, then the existing item. Creation starts at version 1. Edits must match the stored version. A successful change and its event commit together. A rejected change leaves the previous balance and history intact. Archiving preserves history. Account deletion cascades to stock and events.
 - This revision introduces no fixtures. Downgrading below 0004 removes inventory and history.
+
+## Revision 0005 — Reservations and pickup
+
+- stock_items.bags is the available count. New reserved starts at zero. Both counts must be nonnegative and their sum cannot exceed one billion. Adjustments operate on available stock. Archiving requires both counts to be zero.
+- bookings has a UUID key, farmer and item foreign keys, positive quantity, status, creation time and snapshots of optional price per bag, shop name, district and PIN. The pack name, weight and owner come from the referenced inventory item. A partial unique index prevents two active bookings per farmer and pack. Booking references restrict deletion of linked accounts and stock.
+- A unique pickup_code is present only in ready state. The local prototype stores it in readable form for the farmer to retrieve across sessions. Keep database access restricted. Pickup instructions are limited to 240 characters. Neither code nor instructions are copied into events.
+- booking_events records booking, actor, status and time once per reached state. Reserve, release and collect also append stock_events in the same database transaction. Their signed deltas refer to available bags, so collection has delta zero.
+- Creation locks the acting farmer and shop account before the item. Transitions lock the acting account, scoped booking and item. Version checks and row locks serialize stock changes. Downgrade to 0004 refuses outstanding reservations. With no holds, it still destroys booking history. Run migration tests only against the disposable database.
