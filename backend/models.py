@@ -5,7 +5,10 @@ from decimal import Decimal
 from enum import StrEnum
 from uuid import UUID, uuid4
 
-from sqlalchemy import CheckConstraint, DateTime, Enum, ForeignKey, Numeric, String, UniqueConstraint, func
+from sqlalchemy import (
+    CheckConstraint, DateTime, Enum, ForeignKey, Index, Numeric, String,
+    UniqueConstraint, func, text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.database import Base
@@ -80,6 +83,7 @@ class StockItem(Base):
     __tablename__ = "stock_items"
     __table_args__ = (
         UniqueConstraint("owner_id", "name_key", "bag_kg", name="unique_shop_pack"),
+        CheckConstraint("reserved >= 0 AND bags + reserved <= 1000000000", name="valid_reservation"),
         CheckConstraint("bag_kg > 0 AND bags >= 0 AND threshold >= 0", name="stock_bounds"),
         CheckConstraint("price_inr > 0", name="positive_price"),
     )
@@ -92,6 +96,7 @@ class StockItem(Base):
     name_key: Mapped[str]
     bag_kg: Mapped[Decimal] = mapped_column(Numeric(7, 3))
     bags: Mapped[int]
+    reserved: Mapped[int] = mapped_column(server_default="0")
     threshold: Mapped[int]
     price_inr: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
     shared_profile_version: Mapped[int | None]
@@ -112,4 +117,40 @@ class StockEvent(Base):
     delta: Mapped[int]
     balance: Mapped[int]
     reason: Mapped[str] = mapped_column(String(160))
+    saved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Booking(Base):
+    __tablename__ = "bookings"
+    __table_args__ = (
+        CheckConstraint("bags > 0", name="positive_booking_bags"),
+        CheckConstraint("status IN ('pending','accepted','ready','cancelled','rejected','collected')",
+                        name="booking_status"),
+        CheckConstraint("(status = 'ready') = (pickup_code IS NOT NULL)", name="ready_code"),
+        Index("unique_active_booking", "farmer_id", "item_id", unique=True,
+              postgresql_where=text("status IN ('pending','accepted','ready')")),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    farmer_id: Mapped[UUID] = mapped_column(ForeignKey("urvi.accounts.id"), index=True)
+    item_id: Mapped[UUID] = mapped_column(ForeignKey("urvi.stock_items.id"), index=True)
+    bags: Mapped[int]
+    price_inr: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
+    shop_name: Mapped[str] = mapped_column(String(120))
+    district: Mapped[str] = mapped_column(String(80))
+    pin_code: Mapped[str] = mapped_column(String(6))
+    status: Mapped[str] = mapped_column(String(12))
+    pickup_code: Mapped[str | None] = mapped_column(String(12), unique=True)
+    instructions: Mapped[str | None] = mapped_column(String(240))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class BookingEvent(Base):
+    __tablename__ = "booking_events"
+    __table_args__ = (UniqueConstraint("booking_id", "status", name="unique_booking_event"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    booking_id: Mapped[UUID] = mapped_column(ForeignKey("urvi.bookings.id", ondelete="CASCADE"))
+    actor_id: Mapped[UUID] = mapped_column(ForeignKey("urvi.accounts.id"))
+    status: Mapped[str] = mapped_column(String(12))
     saved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

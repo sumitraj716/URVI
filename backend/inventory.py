@@ -67,6 +67,7 @@ class Item(BaseModel):
     version: int
     shared: bool
     low_stock: bool
+    reserved: int
 
 
 class Event(BaseModel):
@@ -81,6 +82,7 @@ class Event(BaseModel):
 
 
 class Listing(BaseModel):
+    version: int
     id: UUID
     name: str
     bag_kg: Decimal
@@ -93,7 +95,7 @@ class Listing(BaseModel):
 
 def snapshot(row: StockItem, profile: RetailerProfile | None) -> Item:
     return Item(
-        id=row.id, name=row.name, bag_kg=row.bag_kg, bags=row.bags,
+        id=row.id, reserved=row.reserved, name=row.name, bag_kg=row.bag_kg, bags=row.bags,
         threshold=row.threshold, price_inr=row.price_inr, archived=row.archived,
         version=row.version, low_stock=not row.archived and row.bags <= row.threshold,
         shared=profile is not None and row.shared_profile_version == profile.version,
@@ -102,7 +104,7 @@ def snapshot(row: StockItem, profile: RetailerProfile | None) -> Item:
 
 def listings(db: Session) -> list[Listing]:
     query = (
-        select(StockItem.id, StockItem.name, StockItem.bag_kg, StockItem.bags,
+        select(StockItem.id, StockItem.version, StockItem.name, StockItem.bag_kg, StockItem.bags,
                StockItem.price_inr, RetailerProfile.shop_name, RetailerProfile.district,
                RetailerProfile.pin_code)
         .join(Account, StockItem.owner_id == Account.id)
@@ -164,7 +166,7 @@ def edit_item(db: Session, user: Identity, item_id: UUID,
     delta = 0
     if isinstance(data, Adjustment):
         delta = data.bags if data.action == "receive" else -data.bags
-        if not 0 <= row.bags + delta <= MAX_BAGS:
+        if not 0 <= row.bags + delta <= MAX_BAGS - row.reserved:
             raise HTTPException(409, "Resulting stock is outside the allowed range.")
         row.bags += delta
         reason = data.reason
@@ -179,7 +181,7 @@ def edit_item(db: Session, user: Identity, item_id: UUID,
         row.shared_profile_version = data.shared_profile_version
         reason = "Settings · " + ("shared" if data.shared_profile_version else "private")
     else:
-        if row.bags:
+        if row.bags or row.reserved:
             raise HTTPException(409, "Only empty items can be archived.")
         row.archived = data.action == "archive"
         row.shared_profile_version = None

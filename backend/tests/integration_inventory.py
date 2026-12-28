@@ -81,7 +81,7 @@ class InventoryTests(DatabaseCase):
                 SHARE, version=version+1, shared_profile_version=version+1))
             self.assertTrue(result.json()["shared"])
             listing, = (await farmer.get(LIST)).json()
-            self.assertEqual(set(listing), {"id", "shop_name", "district", "pin_code", "name",
+            self.assertEqual(set(listing), {"id", "version", "shop_name", "district", "pin_code", "name",
                                             "bags", "bag_kg", "price_inr"})
         await self.shop.patch(self.path, json=dict(SHARE, version=3, shared_profile_version=None))
         self.assertEqual((await farmer.get(LIST)).json(), [])

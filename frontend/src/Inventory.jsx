@@ -1,3 +1,4 @@
+import { Reservation } from './Bookings.jsx'
 import React, { useEffect, useState } from 'react'
 import { filterItems, prepareChange, stockRequest } from './inventory.js'
 import { profileRequest } from './profile.js'
@@ -65,7 +66,7 @@ function Editor({ action, item, profile, busy, cancel, save }) {
   </div>
 }
 
-export default function Inventory({ user }) {
+export default function Inventory({ user, onBooked }) {
   const retailer = user.role === 'vyapari'
   const [items, setItems] = useState([])
   const [profile, setProfile] = useState(null)
@@ -122,7 +123,7 @@ export default function Inventory({ user }) {
     </div>
     {error && <p role="alert" className="text-red-800">{error}</p>}
     {busy && <p role="status">Updating…</p>}
-    {panel?.events ? <div className="space-y-3">
+    {panel?.action === 'book' ? <Reservation user={user} item={panel.item} cancel={close} done={onBooked} /> : panel?.events ? <div className="space-y-3">
       <strong>{pack(panel.item)} · History</strong>
       {panel.events.map(event => <div key={event.version} className="rounded-xl bg-stone-50 p-3 wrap-anywhere">
         <b>{event.action} · {event.delta > 0 ? '+' : ''}{event.delta} → {event.balance} bags</b>
@@ -143,12 +144,15 @@ export default function Inventory({ user }) {
         {!visible.length && <p>{search ? 'No matches.' : retailer ? 'No items in this view.' : 'No shops are sharing available stock.'}</p>}
         {visible.map(item => <article key={item.id} className="space-y-2 rounded-2xl border border-green-950/15 p-4 wrap-anywhere">
           <h3 className="font-bold">{pack(item)}</h3>
-          <p>{item.bags} bags · {money(item.price_inr)}</p>
-          {!retailer ? <p>{item.shop_name} · {item.district} · {item.pin_code}</p> : <>
+          <p>{item.bags} available {retailer && <>· {item.reserved} reserved </>}· {money(item.price_inr)}</p>
+          {!retailer ? <>
+            <p>{item.shop_name} · {item.district} · {item.pin_code}</p>
+            <button className={primary} disabled={busy} onClick={() => setPanel({ action: 'book', item })}>Book</button>
+          </> : <>
             <p className="text-sm">{item.shared ? 'Sharing enabled' : 'Private'} · Alert at {item.threshold}
               {item.low_stock && <b className="text-amber-800"> · {item.bags ? 'Low stock' : 'Out of stock'}</b>}</p>
             <div className="flex flex-wrap gap-x-4">
-              {(item.archived ? ['restore'] : ['receive', item.bags ? 'remove' : 'archive', 'settings']).map(action =>
+              {(item.archived ? ['restore'] : ['receive', ...(item.bags ? ['remove'] : item.reserved ? [] : ['archive']), 'settings']).map(action =>
                 <button key={action} className={link} disabled={busy} onClick={() => setPanel({ item, action })}>{labels[action]}</button>)}
               <button className={link} disabled={busy} onClick={() => run(async () => {
                 const events = await stockRequest(user, '/' + item.id + '/history')
