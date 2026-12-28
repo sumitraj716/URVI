@@ -1,7 +1,7 @@
 # URVI Development Roadmap
 
 ## Phase 1 — Project foundation
-- [ ] Initialize FastAPI and React
+- [x] Initialize FastAPI and React
 - [ ] Configure PostgreSQL and Alembic
 - [ ] Implement authentication and roles
 

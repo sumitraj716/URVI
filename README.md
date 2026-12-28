@@ -3,7 +3,43 @@
 
 URVI is a planned voice-first agricultural assistant for farmers and fertilizer retailers in Bihar, India. The Kisan and Vyapari agents will help people discover fertilizer, manage stock and handle bookings in everyday Hindi, Bhojpuri and Hinglish.
 
-**Status** — Planning baseline. Phase 1 is next. No runnable application or official government integration exists.
+**Phase 1, step 1** — A React status page checks the FastAPI process. Database, authentication and business workflows are pending. URVI has no official government integration.
+
+## Run locally
+
+Tested on macOS with Python 3.12.16, Node.js 26.13.1 and npm 11.20.0. Use Python 3.12 and a compatible Node release (22.12+ or newer LTS). No keys or database are needed. Start both terminals at the repository root.
+
+In the first terminal, create the Python environment and run the API. If Python 3.12 is managed by uv, you can replace the first line with `uv venv --python 3.12 --seed .venv`. Skip environment creation if .venv already exists.
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r backend/requirements.txt
+.venv/bin/python -m uvicorn backend.main:app --reload --reload-dir backend
+```
+
+In the second terminal, install the locked packages and start React.
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Open [URVI](http://127.0.0.1:5173/) and expect **API connected**. Inspect the [health response](http://127.0.0.1:8000/api/health) or [API docs](http://127.0.0.1:8000/docs). Stop the API with Ctrl+C and click **Check again** to verify the unavailable state. Restart the API and retry to confirm recovery.
+
+## Verify
+
+From the repository root after installation, run the following checks.
+
+```sh
+.venv/bin/python -m pip check
+.venv/bin/python -m unittest discover -s backend/tests -v
+cd frontend
+npm test
+npm run build
+```
+
+Use `npm run preview` in frontend/ to test the built files locally with FastAPI running. Static hosting requires a separate reverse proxy for /api.
 
 ## Project guide
 

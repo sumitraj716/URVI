@@ -15,3 +15,10 @@ For each milestone record phase, task, development model, changes, commit refere
 
 - OpenAI Codex (GPT-6) published [the planning baseline](https://github.com/sumitraj716/URVI/commit/991b30022281d9c54983e5d0c1b547a3d7ec89ea) using Git and GitHub CLI.
 - Verified public visibility, the default branch and matching local and remote commit IDs. This stage covers version control only.
+
+## Phase 1, step 1 — FastAPI and React
+
+- OpenAI Codex (GPT-6) implemented the [API and frontend foundation](https://github.com/sumitraj716/URVI/commit/51caec1bf451ed2653ef925230a1887b1c8a48f4). No application model was invoked.
+- Clean dependency installations and pip check passed. Python unittest passed 2/2 tests for the GET contract and rejected POST. Node passed 7/7 checks covering success, network errors, timeout, HTTP errors, invalid JSON, service identity and unhealthy status. Vite built the production assets.
+- Browser verification covered the development server, the production preview with FastAPI stopped and restarted, manual retry and a 360 × 740 viewport with no horizontal overflow. Reproduction steps are in README.md.
+- Scope is local API liveness. No database readiness, authorization, voice, agent or deployment claims are made.
