@@ -1,0 +1,11 @@
+# Decision log
+
+## Confirmed
+
+- Retire the previous demo and restart at Phase 1. Preserve the original product brief and follow the seven phases in ROADMAP.md. Earlier test results do not count toward this implementation.
+- Follow the stack and safeguards in PROJECT_CONTEXT.md. Keep URVI standalone until the Phase 7 CropCare work and its prerequisite development are ready.
+- Maintain public GitHub history, AGENTS.md and a stage-by-stage Codex Evidence Pack. Deliver a live URL or runnable release.
+
+## Open decisions
+
+Authentication mechanism, database schema, voice configuration and release hosting remain undecided. Record proposals separately from accepted decisions.
