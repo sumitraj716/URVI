@@ -1,4 +1,4 @@
-"""Real retailer graph and PostgreSQL with controlled provider labels."""
+"""Real retailer graph and PostgreSQL with controlled tool proposals."""
 
 import asyncio
 from datetime import datetime, timedelta
@@ -8,7 +8,7 @@ from uuid import UUID
 from sqlalchemy import update
 
 from backend.database import engine
-from backend.llm import ChatResponse, ProviderError
+from backend.llm import ProviderError, ToolCall
 from backend.models import Booking, Role, Sale
 from backend.sales import IST
 from backend.tests.integration_bookings import BookingCase
@@ -22,13 +22,15 @@ class ShopAgentTests(BookingCase):
     async def asyncSetUp(self) -> None:
         await super().asyncSetUp()
         factory = patch("backend.agents.vyapari.get_provider")
-        self.chat = AsyncMock()
-        factory.start().return_value.chat = self.chat
+        self.call = AsyncMock()
+        factory.start().return_value.tool_call = self.call
         self.addCleanup(factory.stop)
 
-    def intent(self, label: str, finish: str = "stop") -> None:
-        self.chat.return_value = ChatResponse(provider="groq", model="fake", content=label,
-                                              finish_reason=finish)
+    def intent(self, label: str) -> None:
+        if label in ("inventory", "low_stock"):
+            self.call.return_value = ToolCall(name="shop_stock", arguments={"view": label})
+        else:
+            self.call.return_value = ToolCall(name="shop_" + label, arguments={})
 
     async def query(self, text: str, **fields) -> dict:
         response = await self.shop.post(AGENT, json={"message": text, **fields})
@@ -46,7 +48,7 @@ class ShopAgentTests(BookingCase):
         for bad in ({"role": "vyapari"}, {"confirmed": True}, {"message": " "}, {"message": "x"*501},
                     {"owner_id": "another"}, {"period": "forever"}, {"status": "invalid"}):
             self.assertEqual((await self.shop.post(AGENT, json=body | bad)).status_code, 422)
-        self.chat.assert_not_awaited()
+        self.call.assert_not_awaited()
 
     async def test_private_stock_concurrent_shop_isolation(self) -> None:
         other = await self.client(Role.vyapari)
@@ -101,7 +103,7 @@ class ShopAgentTests(BookingCase):
         self.assertEqual(result["count"], 1)
         for secret in (code, "Gate 2", "farmer_id", "instructions", "pickup_code"):
             self.assertNotIn(secret, str(result))
-        self.assertEqual(self.chat.await_args.args[0].messages[-1].content, "pickup")
+        self.assertEqual(self.call.await_args.args[0].messages[-1].content, "pickup")
         self.assertEqual((await self.stock())["reserved"], 4)
 
     async def test_periods_and_sales_no_duplicate_writes(self) -> None:
@@ -124,13 +126,15 @@ class ShopAgentTests(BookingCase):
         other = await self.client(Role.vyapari)
         self.assertEqual((await other.post(AGENT, json={"message": "sales all time"})).json()["count"], 0)
 
-    async def test_malformed_and_failed_classifications(self) -> None:
-        for label, finish in (("profile", "stop"), ("sales", "length"), ("{}", "stop")):
-            self.intent(label, finish)
+    async def test_malformed_and_failed_tool_calls(self) -> None:
+        for name, args in (("farm_profile", {}), ("farmer_bookings", {"purpose": "bookings"}),
+                           ("shop_sales", {"owner_id": "other"}), ("shop_stock", {"view": "delete"}),
+                           ("shop_bookings", {"confirmed": True}), ("record_sale", {})):
+            self.call.return_value = ToolCall(name=name, arguments=args)
             result = await self.shop.post(AGENT, json={"message": "sales"})
             self.assertEqual(result.status_code, 503)
-            self.assertNotIn(label, result.text)
-        self.chat.side_effect = ProviderError("timeout")
+            self.assertNotIn(name, result.text)
+        self.call.side_effect = ProviderError("timeout")
         result = await self.shop.post(AGENT, json={"message": "sales"})
         self.assertEqual(result.status_code, 503)
         self.assertNotIn("timeout", result.text)

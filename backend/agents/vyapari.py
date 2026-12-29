@@ -16,13 +16,14 @@ from sqlalchemy.orm import Session
 
 from backend.agents.language import ADVICE, Style, product_terms, style
 from backend.agents.vyapari_intent import (
-    STATUSES, Intent, Status, classify, reporting_period, topic_words, unsupported_period,
+    STATUSES, Intent, Status, reporting_period, topic_words, unsupported_period,
 )
+from backend.agents.tools import execute, propose
 from backend.auth import Identity
 from backend.bookings import history
 from backend.database import engine
 from backend.inventory import Item, shop_inventory
-from backend.llm import get_provider
+from backend.llm import ToolCall, get_provider
 from backend.models import Role
 from backend.profiles import Text
 from backend.sales import Period, period_bounds, sales_summary
@@ -76,14 +77,15 @@ class Context:
 class State(TypedDict, total=False):
     words: list[str]
     intent: Intent
+    call: ToolCall
     answer: ShopAnswer
 
 
-async def route(state: State) -> State:
+async def route(state: State, runtime: Runtime[Context]) -> State:
     words = state["words"]
     if not words or ADVICE.intersection(words):
         return {"intent": "help"}
-    return {"intent": await classify(get_provider(), words)}
+    return {"call": await propose(get_provider(), runtime.context.user.role, words)}
 
 
 def stock(state: State, runtime: Runtime[Context]) -> State:
@@ -154,17 +156,25 @@ def help_shop(state: State, runtime: Runtime[Context]) -> State:
         "Main Urvi hoon. Stock, bookings ya sales mein kya dikhaun?"))}
 
 
+def dispatch(state: State, runtime: Runtime[Context]) -> State:
+    return execute(runtime.context.user.role, state["call"], {
+        "shop_stock": lambda intent: stock({**state, "intent": intent}, runtime),
+        "shop_bookings": lambda intent: orders({**state, "intent": intent}, runtime),
+        "shop_sales": lambda intent: sales({**state, "intent": intent}, runtime),
+        "shop_help": lambda intent: help_shop({**state, "intent": intent}, runtime),
+    })
+
+
 def build_graph() -> CompiledStateGraph:
     graph = StateGraph(State, context_schema=Context)
-    graph.add_node("classify", route)
-    graph.add_edge(START, "classify")
-    graph.add_conditional_edges("classify", lambda state: state["intent"], {
-        "inventory": "stock", "low_stock": "stock", "bookings": "orders",
-        "sales": "sales", "help": "help",
-    })
-    for name, node in (("stock", stock), ("orders", orders), ("sales", sales), ("help", help_shop)):
-        graph.add_node(name, node)
-        graph.add_edge(name, END)
+    graph.add_node("propose", route)
+    graph.add_node("execute", dispatch)
+    graph.add_node("help", help_shop)
+    graph.add_edge(START, "propose")
+    graph.add_conditional_edges("propose", lambda state: "execute" if "call" in state else "help",
+                                ["execute", "help"])
+    graph.add_edge("execute", END)
+    graph.add_edge("help", END)
     return graph.compile()
 
 

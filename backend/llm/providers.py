@@ -1,6 +1,7 @@
 """Native chat adapters using backend configuration only."""
 
 import asyncio
+import json
 import os
 from collections.abc import Mapping
 from typing import Any
@@ -8,7 +9,16 @@ from typing import Any
 import httpx
 from pydantic import SecretStr
 
-from backend.llm.types import ChatProvider, ChatRequest, ChatResponse, ProviderError, ProviderName
+from backend.llm.types import (
+    ChatProvider, ChatRequest, ChatResponse, ProviderError, ProviderName, ToolCall, ToolRequest,
+)
+
+
+def unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError
+    return result
 
 
 class _HTTPProvider:
@@ -29,11 +39,17 @@ class _HTTPProvider:
     def unpack(self, data: dict[str, Any]) -> tuple[dict[str, Any], str]:
         raise NotImplementedError
 
-    async def chat(self, request: ChatRequest) -> ChatResponse:
+    async def _send(self, request: ChatRequest) -> tuple[dict[str, Any], str]:
         payload = {
             "model": self.model, "messages": [m.model_dump() for m in request.messages],
             "stream": False, **self.options(request),
         }
+        if isinstance(request, ToolRequest):
+            payload["tools"] = [{"type": "function", "function": tool.model_dump()}
+                                for tool in request.tools]
+            if self.name == "groq":
+                payload["tool_choice"] = "required"
+                payload["parallel_tool_calls"] = False
         try:
             async with asyncio.timeout(self.timeout), httpx.AsyncClient(
                 timeout=self.timeout, transport=self.transport, trust_env=False, follow_redirects=False,
@@ -54,11 +70,44 @@ class _HTTPProvider:
             raise ProviderError("rejected")
 
         try:
-            data = response.json()
+            data = json.loads(response.content, object_pairs_hook=unique_object)
             if not isinstance(data, dict) or "error" in data:
                 raise ValueError
             message, reason = self.unpack(data)
-            if message["role"] != "assistant" or message.get("tool_calls"):
+            if message["role"] != "assistant" or "function_call" in message:
+                raise ValueError
+            return message, reason
+        except (KeyError, IndexError, TypeError, ValueError, RecursionError):
+            raise ProviderError("invalid_response") from None
+
+    async def tool_call(self, request: ToolRequest) -> ToolCall:
+        message, reason = await self._send(request)
+        try:
+            calls = message["tool_calls"]
+            if not isinstance(calls, list) or len(calls) != 1:
+                raise ValueError
+            call = calls[0]
+            if not isinstance(call, dict) or call.get("type", "function") != "function":
+                raise ValueError
+            function = call["function"]
+            args = function["arguments"]
+            if self.name == "groq":
+                if reason != "tool_calls" or not isinstance(args, str):
+                    raise ValueError
+                args = json.loads(args, object_pairs_hook=unique_object)
+            elif reason != "stop":
+                raise ValueError
+            result = ToolCall(name=function["name"], arguments=args)
+            if not any(tool.name == result.name for tool in request.tools):
+                raise ValueError
+            return result
+        except (KeyError, TypeError, ValueError, RecursionError):
+            raise ProviderError("invalid_response") from None
+
+    async def chat(self, request: ChatRequest) -> ChatResponse:
+        message, reason = await self._send(request)
+        try:
+            if message.get("tool_calls"):
                 raise ValueError
             return ChatResponse(provider=self.name, model=self.model,
                                 content=message["content"], finish_reason=reason)
@@ -82,6 +131,8 @@ class _Groq(_HTTPProvider):
         return {"max_completion_tokens": request.max_tokens, "temperature": request.temperature}
 
     def unpack(self, data: dict[str, Any]) -> tuple[dict[str, Any], str]:
+        if not isinstance(data["choices"], list) or len(data["choices"]) != 1:
+            raise ValueError
         choice = data["choices"][0]
         return choice["message"], choice["finish_reason"]
 

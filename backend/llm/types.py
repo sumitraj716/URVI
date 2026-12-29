@@ -37,5 +37,24 @@ class ProviderError(Exception):
         super().__init__(code)
 
 
+class ToolDefinition(TextModel):
+    name: str = Field(pattern=r"^[a-z_]{1,64}$")
+    description: str = Field(min_length=1)
+    parameters: dict[str, object]
+
+
+class ToolRequest(ChatRequest):
+    tools: tuple[ToolDefinition, ...] = Field(min_length=1, max_length=12)
+
+
+class ToolCall(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True, hide_input_in_errors=True)
+
+    name: str = Field(pattern=r"^[a-z_]{1,64}$")
+    arguments: dict[str, object] = Field(repr=False)
+
+
 class ChatProvider(Protocol):
     async def chat(self, request: ChatRequest) -> ChatResponse: ...
+
+    async def tool_call(self, request: ToolRequest) -> ToolCall: ...

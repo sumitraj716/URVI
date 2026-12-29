@@ -15,15 +15,16 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from backend.agents.kisan_intent import (
-    NEAR, Intent, classify, topic_words,
+    NEAR, Intent, topic_words,
 )
 from backend.agents.language import ADVICE, Style, product_terms, style
+from backend.agents.tools import execute, propose
 from backend.auth import Identity
 from backend.bookings import ACTIVE, history
 from backend.database import engine
 from backend.inventory import Listing
 from backend.inventory import listings as shared_listings
-from backend.llm import get_provider
+from backend.llm import ToolCall, get_provider
 from backend.models import Role
 from backend.profiles import FarmDetails, Text, read_profile
 
@@ -64,14 +65,15 @@ class Context:
 class State(TypedDict, total=False):
     words: list[str]
     intent: Intent
+    call: ToolCall
     answer: Answer
 
 
-async def route(state: State) -> State:
+async def route(state: State, runtime: Runtime[Context]) -> State:
     words = state["words"]
     if not words or ADVICE.intersection(words):
         return {"intent": "help"}
-    return {"intent": await classify(get_provider(), words)}
+    return {"call": await propose(get_provider(), runtime.context.user.role, words)}
 
 
 def farm(state: State, runtime: Runtime[Context]) -> State:
@@ -163,17 +165,25 @@ def help_farmer(state: State, runtime: Runtime[Context]) -> State:
         "Main Urvi hoon. Khaad dhoondhun ya aapki booking ya farm profile dikhaun?"))}
 
 
+def dispatch(state: State, runtime: Runtime[Context]) -> State:
+    return execute(runtime.context.user.role, state["call"], {
+        "farm_profile": lambda intent: farm({**state, "intent": intent}, runtime),
+        "find_fertilizer": lambda intent: availability({**state, "intent": intent}, runtime),
+        "farmer_bookings": lambda intent: orders({**state, "intent": intent}, runtime),
+        "farmer_help": lambda intent: help_farmer({**state, "intent": intent}, runtime),
+    })
+
+
 def build_graph() -> CompiledStateGraph:
     graph = StateGraph(State, context_schema=Context)
-    graph.add_node("classify", route)
-    graph.add_edge(START, "classify")
-    graph.add_conditional_edges("classify", lambda state: state["intent"], {
-        "profile": "farm", "availability": "stock", "book": "stock",
-        "bookings": "orders", "cancel": "orders", "help": "help",
-    })
-    for name, node in (("farm", farm), ("stock", availability), ("orders", orders), ("help", help_farmer)):
-        graph.add_node(name, node)
-        graph.add_edge(name, END)
+    graph.add_node("propose", route)
+    graph.add_node("execute", dispatch)
+    graph.add_node("help", help_farmer)
+    graph.add_edge(START, "propose")
+    graph.add_conditional_edges("propose", lambda state: "execute" if "call" in state else "help",
+                                ["execute", "help"])
+    graph.add_edge("execute", END)
+    graph.add_edge("help", END)
     return graph.compile()
 
 

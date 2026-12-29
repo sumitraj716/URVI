@@ -1,10 +1,9 @@
 """Classify only recognized shop terms. Resolve report filters locally."""
 
 import re
-from typing import Literal, cast, get_args
+from typing import Literal
 
 from backend.agents.language import ADVICE, BHOJPURI, PRODUCTS, select_words
-from backend.llm import ChatProvider, ChatRequest, Message, ProviderError
 from backend.sales import Period
 
 Intent = Literal["inventory", "low_stock", "bookings", "sales", "help"]
@@ -31,17 +30,6 @@ add remove receive update change accept reject mark collect record confirm
     alias for names in PRODUCTS.values() for alias in names
 }
 
-RULES = """Classify an Indian fertilizer retailer's topic words with exactly one label.
-inventory = available or reserved stock, prices, stock adjustments.
-low_stock = shortage, low stock alerts or packs running out.
-bookings = orders, booking requests, acceptance, rejection, readiness or pickup.
-sales = sales, gross revenue, bags sold or recording a sale.
-help = unclear or unrelated. Output only the lowercase label.
-Examples: 'यूरिया स्टॉक कितना' -> inventory, 'कम स्टॉक' -> low_stock,
-'आज बिक्री' -> sales, 'pending booking' -> bookings.
-Respond with one of inventory, low_stock, bookings, sales, help. No punctuation."""
-
-
 def topic_words(text: str) -> list[str]:
     return select_words(text, TOPICS)
 
@@ -64,13 +52,3 @@ def unsupported_period(text: str) -> bool:
         r"\b(yesterday|tomorrow|kal|week|month|year|days?)\b|कल|हफ्ते|महीने|महीना|साल|दिन|\b\d+d\b",
         text.lower(),
     ))
-
-
-async def classify(provider: ChatProvider, words: list[str]) -> Intent:
-    reply = await provider.chat(ChatRequest(messages=(
-        Message(role="system", content=RULES),
-        Message(role="user", content=" ".join(words)),
-    ), temperature=0, max_tokens=512))
-    if reply.finish_reason != "stop" or reply.content not in get_args(Intent):
-        raise ProviderError("invalid_response")
-    return cast(Intent, reply.content)

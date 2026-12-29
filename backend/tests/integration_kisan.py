@@ -3,7 +3,7 @@
 import asyncio
 from unittest.mock import AsyncMock, patch
 
-from backend.llm import ChatResponse, ProviderError
+from backend.llm import ProviderError, ToolCall
 from backend.models import Role
 from backend.tests.integration_bookings import BOOK, BookingCase
 from backend.tests.integration_inventory import NEW, URL
@@ -16,13 +16,16 @@ class KisanTests(BookingCase):
     async def asyncSetUp(self) -> None:
         await super().asyncSetUp()
         factory = patch("backend.agents.kisan.get_provider")
-        self.chat = AsyncMock()
-        factory.start().return_value.chat = self.chat
+        self.call = AsyncMock()
+        factory.start().return_value.tool_call = self.call
         self.addCleanup(factory.stop)
 
-    def intent(self, label: str, finish: str = "stop") -> None:
-        self.chat.return_value = ChatResponse(provider="ollama", model="fake", content=label,
-                                              finish_reason=finish)
+    def intent(self, label: str) -> None:
+        if label == "profile":
+            self.call.return_value = ToolCall(name="farm_profile", arguments={})
+        else:
+            name = "find_fertilizer" if label in ("availability", "book") else "farmer_bookings"
+            self.call.return_value = ToolCall(name=name, arguments={"purpose": label})
 
     async def test_authorization_before_provider(self) -> None:
         body = {"message": "profile"}
@@ -36,7 +39,7 @@ class KisanTests(BookingCase):
                     {"message": "x" * 501}, {"pin_code": "000000"}, {"user_id": "other"}):
             response = await self.farmer.post(AGENT, json=body | bad)
             self.assertEqual(response.status_code, 422)
-        self.chat.assert_not_awaited()
+        self.call.assert_not_awaited()
 
     async def test_private_farm_and_concurrent_context(self) -> None:
         self.intent("profile")
@@ -50,7 +53,7 @@ class KisanTests(BookingCase):
         self.assertNotIn(FARM["full_name"], own.text)
         self.assertNotIn(FARM["main_crop"], empty.text)
         self.assertEqual(own.headers["cache-control"], "no-store")
-        for call in self.chat.await_args_list:
+        for call in self.call.await_args_list:
             self.assertEqual(call.args[0].messages[-1].content, "मेरी फसल")
 
     async def test_shared_stock_pin_and_no_reservation(self) -> None:
@@ -90,7 +93,7 @@ class KisanTests(BookingCase):
         self.assertEqual(result.json()["bookings"][0]["status"], "ready")
         self.assertNotIn(code, result.text)
         self.assertNotIn("Gate 2", result.text)
-        self.assertEqual(self.chat.await_args.args[0].messages[-1].content, "booking status")
+        self.assertEqual(self.call.await_args.args[0].messages[-1].content, "booking status")
         other = await self.client(Role.kisan)
         self.assertEqual((await other.post(AGENT, json=body)).json()["bookings"], [])
         self.intent("cancel")
@@ -101,12 +104,15 @@ class KisanTests(BookingCase):
 
     async def test_bad_output_and_unavailable(self) -> None:
         body = {"message": "book DAP"}
-        for label, reason in (("delete sales", "stop"), ("book", "length"), ("{}", "stop")):
-            self.intent(label, reason)
+        for name, args in (("shop_sales", {}), ("shop_stock", {"view": "inventory"}),
+                           ("find_fertilizer", {"purpose": "book", "confirmed": True}),
+                           ("farmer_bookings", {"purpose": "cancel", "farmer_id": "other"}),
+                           ("farm_profile", {"sql": "invalid"}), ("reserve", {})):
+            self.call.return_value = ToolCall(name=name, arguments=args)
             response = await self.farmer.post(AGENT, json=body)
             self.assertEqual(response.status_code, 503)
-            self.assertNotIn(label, response.text)
-        self.chat.side_effect = ProviderError("timeout")
+            self.assertNotIn(name, response.text)
+        self.call.side_effect = ProviderError("timeout")
         response = await self.farmer.post(AGENT, json=body)
         self.assertEqual(response.status_code, 503)
         self.assertNotIn("timeout", response.text)
@@ -115,4 +121,4 @@ class KisanTests(BookingCase):
     async def test_unknown_input_stays_local(self) -> None:
         response = await self.farmer.post(AGENT, json={"message": "नमस्ते"})
         self.assertEqual(response.json()["intent"], "help")
-        self.chat.assert_not_awaited()
+        self.call.assert_not_awaited()

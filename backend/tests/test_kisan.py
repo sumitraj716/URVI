@@ -7,7 +7,8 @@ from uuid import uuid4
 from fastapi import HTTPException
 
 from backend.agents.kisan import Question, ask
-from backend.agents.kisan_intent import style, topic_words
+from backend.agents.kisan_intent import topic_words
+from backend.agents.language import style
 from backend.auth import Identity
 from backend.models import Role
 
