@@ -108,3 +108,9 @@ Only a separate decision carrying the latest review ID may authorize a write. Re
 Speech conversion is independent of both graphs. Let the speaker review the transcript before sending a message to the authenticated role's conversation route. Ask for clarification on uncertain products, bag counts, prices and locations. Keep the explicit review and decision flow for writes. A spoken yes only produces text.
 
 Use the shared female voice for short, non-sensitive replies in the speaker's style. Keep pickup in Bookings. SpeechText rejects recognizable standalone 12-digit hexadecimal pickup codes in synthesis text and returned transcripts. This check cannot sanitize recordings before upload or reliably detect spoken secrets.
+
+## Phase 4, step 3 — Regional language checks
+
+Local topic extraction recognizes split DAP and NPK spellings before vocabulary filtering. Both roles recognize additional Bhojpuri cues. The conversation parser handles Devanagari digits, common number words through five, बोरी and plural forms, बैग, bori and bags. A standalone quantity such as दू बोरी चाहीं can start a draft after an availability question. Common ranges and competing counts in booking commands are rejected. Use structured fields for corrections and unsupported forms.
+
+The [evaluation](LANGUAGE_EVALUATION.md) checks the local interpretation before model routing. Style selection is heuristic. Keep the transcript editable and allow the speaker to correct wording before sending an agent turn.

@@ -115,3 +115,10 @@ For each milestone record phase, task, development model, changes, commit refere
 - All 38 backend unit/API, 66 disposable PostgreSQL integration and 32 frontend tests passed. Verified dependency consistency, migration round trip, schema revision 0007, readiness, API paths, proxy origin handling and production build. Mocked tests covered both roles, account binding, invalid input, quotas, malformed provider output, redirects, timeouts and safe failures.
 - Live requests through Vite and FastAPI used a Kisan session with ElevenLabs eleven_multilingual_v2 and Sarah to generate a synthetic Hindi greeting. A Vyapari session sent that MP3 to scribe_v2. Both returned 200 and the transcript contained नमस्ते and मदद. Removed both temporary accounts. No user recordings or commerce transactions were involved.
 - This checks one synthetic round trip. Regional evaluation, microphone interaction, streaming and fallback remain pending. BHASHINI was deferred by request.
+
+## Phase 4, step 3 — Regional language evaluation
+
+- OpenAI Codex (GPT-6) implemented the [evaluator and parser updates](https://github.com/sumitraj716/URVI/commit/d195ad40815ff0dbfb0d4673768dcdbd243c6c5d). See [examples, listening notes and reproduction steps](LANGUAGE_EVALUATION.md).
+- Passed 44 backend unit/API, 67 disposable PostgreSQL integration and 32 frontend tests. Verified dependency consistency, migration round trip, schema comparison at 0007, readiness, speech paths, proxy origin checks and production build. Three booking variants reached review without reserving stock and were discarded.
+- Offline interpretation improved from 4/6 to 6/6. Live ElevenLabs eleven_multilingual_v2 and scribe_v2 round trips preserved the tested business details in 6/6. The strict run returned nonzero because both Hinglish examples missed style expectations. Three additional synthesized replies were checked by listening. No user audio or real orders were involved.
+- This small synthetic sample cannot establish regional speech accuracy or native listener acceptance. No application LLM was needed for these local parsing checks.

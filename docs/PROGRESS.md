@@ -1,6 +1,15 @@
 # Progress
 
-## Current milestone — Phase 4, step 2 verified
+## Current milestone — Phase 4, step 3 evaluation performed
+
+[Implementation d195ad4](https://github.com/sumitraj716/URVI/commit/d195ad40815ff0dbfb0d4673768dcdbd243c6c5d) adds reusable language checks, broader fertilizer and bag recognition, ambiguity checks and localized clarification when no choices match.
+
+- Added scripts/evaluate_language.py, backend/tests/test_language.py and docs/LANGUAGE_EVALUATION.md. Updated backend/agents/language.py, conversation.py and vyapari_intent.py, backend/tests/integration_conversation.py, README, agent design, decisions, roadmap, progress and evidence.
+- Passed 44 backend unit/API, 67 PostgreSQL integration and 32 frontend tests, dependency check, migration cycle, schema comparison at 0007, readiness, proxy checks and production build. Offline corpus improved from 4/6 to 6/6. The strict live run returned a mismatch for both Hinglish styles. All six preserved the tested business fields. Reviewed three additional synthetic replies.
+- No new dependency or schema change. Live checks use ElevenLabs and available quota. Open issues include inferred style after transcription, limited number vocabulary and native listener validation of Bhojpuri pronunciation. See [results](LANGUAGE_EVALUATION.md).
+- Next roadmap step is streaming voice interaction. Keep transcript review and explicit confirmation separate. BHASHINI remains deferred.
+
+## Phase 4, step 2 verified
 
 [Implementation 4187907](https://github.com/sumitraj716/URVI/commit/41879070202da2ed78ab604e0fcd8a25045fce08) adds authenticated ElevenLabs speech conversion for Kisan and Vyapari. Step 1, BHASHINI, is deferred by request.
 

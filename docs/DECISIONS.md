@@ -105,3 +105,9 @@ Open proposals include multiple conversations per login, configurable timeouts, 
 - Defer BHASHINI at the user's request. Use ElevenLabs scribe_v2 and eleven_multilingual_v2 with Sarah as the configurable shared default. Regional voice quality remains to be evaluated.
 - Keep conversion separate from LangGraph and transaction confirmation. Use raw audio uploads and the existing HTTPX client for provider multipart encoding. This avoids another parser dependency and keeps credentials on the backend.
 - Limit short conversions in one worker and avoid automatic retries that could duplicate credit usage. Streaming, fallback and production quota controls remain open.
+
+## Adopted in Phase 4, step 3
+
+Keep a deterministic offline corpus and make credit-consuming speech checks opt-in. Score business details and style separately. Retain strict failures for style differences so later changes can be compared. Preserve the existing speech provider and shared voice during evaluation.
+
+An explicit speaker preference for reply style and script remains a proposal pending regional review.

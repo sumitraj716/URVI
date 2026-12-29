@@ -183,6 +183,10 @@ Live requests send the supplied text or audio to ElevenLabs and may consume cred
 
 Text and transcripts are limited to 500 characters. Use raw WAV, WebM or MP3 up to 5 MiB. The server checks container signatures. Shorten clips if conversion fails. HTTP 429 indicates the local rate limit, 502 indicates failed conversion or invalid output, and 503 indicates unavailable configuration or service. Check permissions and quota privately. Automated speech tests use synthetic fixtures and require no API key.
 
+## Check regional language handling
+
+Run `.venv/bin/python -m scripts.evaluate_language` for six offline Hindi, Bhojpuri and Hinglish cases across both roles. The [language evaluation](docs/LANGUAGE_EVALUATION.md) includes optional live instructions, results and listening notes. The live run retained all six sets of tested business details but missed both Hinglish style expectations.
+
 ## Verify
 
 From the repository root with the local cluster running and migrated, run the following checks.

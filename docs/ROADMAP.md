@@ -21,7 +21,7 @@
 ## Phase 4 — Voice intelligence
 - [ ] BHASHINI integration (deferred by request)
 - [x] ElevenLabs integration for speech-to-text and text-to-speech
-- [ ] Natural Hindi-Bhojpuri language testing
+- [x] Natural Hindi-Bhojpuri language testing ([synthetic evaluation and open limitations](LANGUAGE_EVALUATION.md))
 - [ ] Streaming voice interaction
 - [ ] Provider fallback
 
