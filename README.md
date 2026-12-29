@@ -3,7 +3,7 @@
 
 URVI is a planned voice-first agricultural assistant for farmers and fertilizer retailers in Bihar, India. The Kisan and Vyapari agents will help people discover fertilizer, manage stock and handle bookings in everyday Hindi, Bhojpuri and Hinglish.
 
-**Phase 4 in progress** — The Kisan and Vyapari APIs support multi-turn conversations and explicitly confirmed actions. LangGraph runs with Groq or Ollama for tool-based reads. ElevenLabs supports file conversion and streaming speech. Chat and voice interfaces are pending. Farmers can book shared fertilizer. Retailers can manage inventory, pickups, walk-in sales and sales reports. URVI has no official government integration.
+**Phase 4 in progress** — The Kisan and Vyapari APIs support multi-turn conversations and explicitly confirmed actions. LangGraph runs with Groq or Ollama for tool-based reads. ElevenLabs supports file conversion and streaming speech with optional local fallback on macOS. Chat and voice interfaces are pending. Farmers can book shared fertilizer. Retailers can manage inventory, pickups, walk-in sales and sales reports. URVI has no official government integration.
 
 ## Run locally
 
@@ -186,6 +186,10 @@ Text and transcripts are limited to 500 characters. Use raw WAV, WebM or MP3 up 
 ## Stream voice
 
 With the same speech configuration, restart the API and Vite. Follow the [streaming guide](docs/STREAMING_VOICE.md) to try a synthetic speech round trip with either account. The WebSocket at `/api/speech/stream` supports live partial transcripts and incremental MP3 output. It requires a signed-in session and a matching origin. The browser transport is in frontend/src/voice.js. Microphone and playback controls are planned for Phase 5.
+
+## Enable local speech fallback
+
+Run `sh scripts/setup_speech.sh` on the backend Mac for optional Whisper small transcription and Lekha synthesis. The isolated worker needs a model download of about 488 MB. Restart the API after setup. ElevenLabs stays primary by default. Set `URVI_SPEECH_FALLBACK=local-only` for speech without a hosted key, or `off` to disable fallback. See [setup, verification and limits](docs/SPEECH_FALLBACK.md). Always review the transcript. The local backup frequently missed bag counts and booking words in synthetic tests.
 
 ## Check regional language handling
 

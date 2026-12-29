@@ -118,3 +118,7 @@ The [evaluation](LANGUAGE_EVALUATION.md) checks the local interpretation before 
 ## Phase 4, step 4 — Streaming boundaries
 
 Replace the pending hypothesis on each partial event. A final event ends recognition for one utterance. Show the text for review before a separate role-specific agent turn. The socket accepts no tool requests, decisions, session overrides or voice overrides. Never speak an entire private draft or treat a provider audio commit as a business confirmation. On interruption, discard incomplete speech and stop playback. Cancel on account changes.
+
+## Phase 4, step 5 — Degraded speech
+
+On local fallback, identify the backup voice, clear any prior partial transcript and present the final result for correction. Offer typed input if speech fails or a product, quantity or action is uncertain. Local recognition can mishear booking verbs. Never infer missing details or replay a previous turn to recover. The fallback layer has no agent tools and cannot confirm a transaction. LLM selection is unchanged.

@@ -28,3 +28,16 @@ The check compares product, draft action, bag count, reporting period, a retaile
 Three additional short, synthetic replies used the same configured female voice. In a preliminary listen the introductions sounded consistent and the Hindi and Hinglish lists of stock, bookings and sales were intelligible. In “हम उर्वी हईं। खाद खोजीं कि रउआ के बुकिंग देखाईं?” the pronunciation of रउआ sounded compressed. Check that word with local speakers before treating the voice as validated for Bhojpuri. The synthetic MP3s stayed outside Git.
 
 For a field review, obtain consent before sending any speech to a provider. Use fictional requests. Have speakers from the intended audience repeat the details they heard, then rate clarity, warmth, naturalness and consistency across roles. Include background noise, corrections, mixed scripts and nearby quantities. Record aggregate findings without identifying audio or account data. Stop a transaction for clarification if product, count or intent is unclear. Continue to require explicit review and confirmation.
+
+## Phase 4, step 5 local backup
+
+Run `URVI_SPEECH_FALLBACK=local-only .venv/bin/python -m scripts.evaluate_language --live` after [local setup](SPEECH_FALLBACK.md). The evaluator now respects the backend mode and flags local conversions. For an exclusively hosted comparison, set the mode to `off` with a configured backend key.
+
+The Lekha to Whisper small run matched every check in **1 of 6** cases and returned a nonzero exit status. These were the mismatches for the fixed phrases above.
+
+| Role | Hindi | Bhojpuri | Hinglish |
+| --- | --- | --- | --- |
+| Kisan | Action, bags | Style, action, bags | Style, product, action, bags |
+| Vyapari | Matched | Product | Style, product |
+
+All six conversions returned text. Recognition of the booking verb was especially unreliable. A separate synthetic control, “मुझे दो बोरी यूरिया चाहिए। खाद की दुकान कहाँ है?”, retained urea and two bags through MP3 and streamed PCM. The parser accepts both दो and दू. A longer vocabulary prompt reduced count recognition on the control, so the shorter prompt was retained. These round trips combine synthesis, recognition and parser behavior. They do not isolate microphone performance. Keep fallback results editable and ask for clarification.

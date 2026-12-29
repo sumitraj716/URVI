@@ -1,6 +1,15 @@
 # Progress
 
-## Current milestone — Phase 4, step 4 verified
+## Current milestone — Phase 4, step 5 fallback verified with regional limitations
+
+[Implementation 789fcdc](https://github.com/sumitraj716/URVI/commit/789fcdc15fd9a01207500c9d84ac6e585f42a765) adds automatic local speech fallback for both roles and a local-only mode. BHASHINI remains deferred.
+
+- Added backend/local_speech.py, speech_fallback.py, speech_worker.py, requirements-speech.txt, backend/tests/test_fallback.py, scripts/setup_speech.sh and docs/SPEECH_FALLBACK.md. Updated backend/realtime.py, speech.py, speech_routes.py, voice_routes.py, backend/tests/{integration_speech,integration_voice,test_realtime,test_speech}.py, frontend/src/voice.js and its test, scripts/evaluate_language.py, .env.example, README, architecture, agent design, decisions, roadmap, language evaluation, streaming guide, progress and evidence.
+- Passed 59 backend unit/API, 75 PostgreSQL integration and 37 frontend tests. Verified dependency consistency in both environments, migrations, schema comparison at 0007, proxy, readiness, build, setup script syntax and streaming example syntax. Healthy ElevenLabs streaming remained primary. Tested authenticated local HTTP and socket conversions without a key. Temporary accounts and trial audio removed.
+- Optional isolated dependencies and checksum-verified Whisper small installed under ignored .local/speech. Local output uses macOS Lekha. No schema changes. Text evaluation 6/6. Local speech evaluation 1/6 with action, bag, product and style errors. See [results](LANGUAGE_EVALUATION.md#phase-4-step-5-local-backup).
+- Next roadmap item is Phase 5, step 1, the farmer voice interface. Show fallback status and editable transcripts with manual corrections. Regional validation remains open before field use.
+
+## Phase 4, step 4 verified
 
 [Implementation 1e16831](https://github.com/sumitraj716/URVI/commit/1e16831e516ebf41f63c2f3ce0575a33a8f40d83) adds authenticated, interruptible streaming speech for both roles. See the [protocol and local example](STREAMING_VOICE.md).
 

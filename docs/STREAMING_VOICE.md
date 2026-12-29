@@ -12,6 +12,7 @@ const accountId = (await (await fetch('/api/auth/me')).json()).id
 const audio = []
 await new Promise((resolve, reject) => openVoice({
   accountId, text: 'नमस्ते, मैं उर्वी हूँ। आपको कितनी बोरी यूरिया चाहिए?',
+  onFallback: () => console.log('Using local speech output'),
   onAudio: chunk => audio.push(chunk), onFinish: resolve, onError: reject,
 }))
 const decoder = new OfflineAudioContext(1, 1, 16000)
@@ -36,6 +37,7 @@ const voice = openVoice({
       input.send(frame.buffer)
     }, 100)
   },
+  onFallback: () => console.log('Using local recognition'),
   onPartial() { partials++ },
   onFinish(text) {
     console.log({ chunks: audio.length, partials, greeting: text.includes('नमस्ते'),
@@ -58,6 +60,6 @@ Connect to `/api/speech/stream` using ws locally or wss over HTTPS with the auth
 
 - Use raw 16 kHz mono signed 16-bit little-endian PCM without headers. Each frame must be 640–16,000 bytes and even in size. Send 3,200 bytes every 100 ms for up to 30 seconds. The adapter retains one frame for the provider's manual commit.
 - Partial text replaces the previous hypothesis. Only final text is eligible for review. Never turn a spoken answer into a decision. Keep passwords, pickup codes and other sensitive information out of speech.
-- One active stream per account per worker. Streams share the existing conversion limits. Each operation has 45 seconds. Text input and individual transcript events are limited to 500 characters, MP3 output to 5 MiB. No automatic retry or provider fallback.
+- One active stream per account per worker. Streams share the existing conversion limits. Each operation has 45 seconds. Text input and individual transcript events are limited to 500 characters, MP3 output to 5 MiB. An installed [local fallback](SPEECH_FALLBACK.md) can take over before audio playback or after interrupted recognition. It signals `{"type":"fallback","provider":"local"}` before local audio or final text. Discard earlier hypotheses. Local recognition produces no partial results.
 - Close the socket to interrupt either operation. Discard incomplete results. Successful operations send a terminal event before close code 1000. A rejected upgrade can return HTTP 403. After acceptance, 1008 indicates validation or session failure, 1013 indicates capacity limits and 1011 indicates service failure or timeout.
 - Deployment proxies must preserve the Origin, public Host and scheme and support WebSocket upgrades. Use TLS in deployment. Avoid protocol debug logs. Restrict incoming frame sizes at the server or proxy as well as in the application.

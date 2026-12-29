@@ -117,3 +117,10 @@ An explicit speaker preference for reply style and script remains a proposal pen
 - Use one short WebSocket per operation for ordered audio, partial transcripts and disconnect cancellation. Require a matching Origin and authenticated session plus an account UUID in the first message. Browser sockets cannot set the custom HTTP request headers. Existing HTTP guards remain unchanged.
 - Use manual end-of-utterance signaling to keep recording under the caller's control. Keep the existing shared voice and pinned HTTPX and websockets packages. Limit concurrent use to one active stream per account in the development worker.
 - Defer automatic fallback to step 5 and microphone UI to Phase 5. Shared multi-worker quotas and native-speaker evaluation remain open.
+
+## Adopted in Phase 4, step 5
+
+- Use optional local Whisper small for recognition and installed macOS Lekha for both roles during speech outages. Keep ElevenLabs primary. Avoid automatic disclosure to another hosted service. Lekha preserves a shared female voice across roles but differs from Sarah.
+- Isolate pywhispercpp, NumPy and PyAV in a separate environment for local inference and audio format compatibility. Pin versions and verify the model download. The smaller base model distorted meaning in a synthetic Hindi question. Small improved this example but still requires human review.
+- Allow one local attempt for unavailable service or quota. Buffer bounded PCM so a lost connection can still yield a complete local transcript. Stop after partial audio output to avoid repeating a reply. Keep transcript and confirmation protections unchanged.
+- A more natural regional backup voice and better recognition remain open. BHASHINI remains deferred.
