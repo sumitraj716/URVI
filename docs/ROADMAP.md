@@ -15,7 +15,7 @@
 - [x] LLM provider abstraction
 - [x] Kisan Agent
 - [x] Vyapari Agent
-- [ ] Validated tool calling
+- [x] Validated tool calling
 - [ ] Conversation state and confirmations
 
 ## Phase 4 — Voice intelligence

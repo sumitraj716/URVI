@@ -1,6 +1,6 @@
 # Agent design requirements
 
-Phase 3 uses LangGraph for orchestration. General validated tool calling follows the two role-specific graphs. Kisan handles farmer discovery and bookings. Vyapari handles the authenticated retailer’s inventory, orders and sales. The backend enforces permissions and requires explicit confirmation for consequential writes. Models never execute SQL.
+Phase 3 uses LangGraph for orchestration. Both graphs use role-specific validated tools. Kisan handles farmer discovery and bookings. Vyapari handles the authenticated retailer’s inventory, orders and sales. The backend enforces permissions and requires explicit confirmation for consequential writes. Models never execute SQL.
 
 The backend provides interchangeable Groq and Ollama text adapters. Phase 4 covers speech, regional-language evaluation and fallback. Both roles share URVI’s warm female identity. See PROJECT_CONTEXT.md for detailed requirements. Both role-specific graphs support single-turn reads.
 
@@ -34,11 +34,11 @@ async def greeting(provider: ChatProvider) -> ChatResponse:
 
 The caller constructs trusted system messages and validated user and assistant turns. Limit requests to 1–32 messages of up to 16,000 characters each, temperature 0–1 and 1–4096 output tokens. Minimize context before sending it. The adapter does not redact arbitrary input. Keep the shared female persona and role-specific permissions in the agent layer.
 
-Responses contain provider, configured model, content and finish_reason. Treat length as incomplete and all text as untrusted. Never execute it or use it as a business record. Structured tool calls, conversation persistence and confirmation handling remain later steps.
+Responses contain provider, configured model, content and finish_reason. Treat length as incomplete and all text as untrusted. Never execute it or use it as a business record. Tool requests use the separate tool_call method. Conversation persistence and confirmation handling remain later steps.
 
 ## Phase 3, step 2 — Kisan graph
 
-The compiled StateGraph classifies one turn and conditionally routes to a read-only node. Invocation context holds the backend identity, question and response style. There is no checkpointer. Tracing is disabled during invocation. The classifier receives a fixed instruction and recognized topic words only. Numeric PINs, account IDs, product filters and database results stay local. The backend accepts only a complete, exact intent label.
+The compiled StateGraph routes one turn to local help or a validated read-only tool. Invocation context holds the backend identity, question and response style. There is no checkpointer. Tracing is disabled during invocation. The provider receives role-specific schemas, fixed instructions and recognized topic words only. Numeric PINs, account IDs, product filters and database results stay local. The backend derives the response intent from the validated function and arguments.
 
 | Intent | Node behavior |
 | --- | --- |
@@ -53,7 +53,7 @@ The backend composes concise Hindi, Bhojpuri or Hinglish replies from the select
 
 ## Phase 3, step 3 — Vyapari graph
 
-The retailer graph checks Role.vyapari at entry and keeps identity and filters in per-invocation context. Both agents share product aliases and language cues. Each has its own topic vocabulary, classifier labels and node permissions. Tracing is disabled. Only recognized topic words go to the provider. The backend rejects incomplete and unexpected labels and builds replies from shop records locally.
+The retailer graph checks Role.vyapari at entry and keeps identity and filters in per-invocation context. Both agents share product aliases and language cues. Each has its own topic vocabulary, tool schemas and permissions. Tracing is disabled. Only recognized topic words go to the provider. The backend rejects incomplete and unexpected calls and builds replies from shop records locally.
 
 | Label | Read scope |
 | --- | --- |
@@ -66,3 +66,22 @@ The retailer graph checks Role.vyapari at entry and keeps identity and filters i
 Explicit filters take precedence. Both agents recognize the product aliases listed above. Unrecognized products in free text may leave the report unfiltered. Use product to narrow by name. The retailer graph recognizes selected date expressions and requests clarification for common unsupported periods. A status filter applies only to bookings. Counts and totals include matches beyond the five-row preview.
 
 Requests to change records can only lead to read-only summaries or guidance. Confirmation stays in the existing forms. Keep pickup codes in the signed-in booking UI.
+
+## Phase 3, step 4 — Validated tools
+
+The backend defines all eight functions in backend/agents/tools.py. Only the authenticated role's four schemas reach the provider. A dash means the call must supply an empty argument object.
+
+| Role | Function | Accepted arguments | Behavior |
+| --- | --- | --- | --- |
+| Kisan | farm_profile | — | Read the signed-in farmer's profile |
+| Kisan | find_fertilizer | purpose = availability or book | Search shared packs and optionally guide booking |
+| Kisan | farmer_bookings | purpose = bookings or cancel | Read owned bookings or show cancellation options |
+| Kisan | farmer_help | — | Explain farmer options |
+| Vyapari | shop_stock | view = inventory or low_stock | Summarize active stock or alerts |
+| Vyapari | shop_bookings | — | Summarize this shop's bookings |
+| Vyapari | shop_sales | — | Report this shop's gross sales |
+| Vyapari | shop_help | — | Explain retailer options |
+
+The proposal node calls the selected provider once for recognized topics. Local help can bypass inference. The execution node independently checks the session role's registry and graph handler map. It validates strict Pydantic arguments before invoking a LangChain StructuredTool bound to the current request. The tool receives no model-selected identity, SQL, confirmation, price, quantity or private filter. Explicit filters and local parsing retain their existing precedence.
+
+Booking and cancellation modes provide guidance. No tool writes to the database. The backend renders service results directly and sends no second prompt containing private records. A structurally valid selection can still be semantically wrong. Users can verify results in the signed-in screens.

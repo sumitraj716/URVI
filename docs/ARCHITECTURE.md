@@ -33,7 +33,7 @@ Use current_identity or require_role from backend/auth_routes.py on future endpo
 
 ## Planned
 
-Upcoming work adds validated tool calling, conversational confirmations and speech adapters. All writes must pass through validated, authorized backend services.
+Upcoming work adds conversation state, confirmations and speech adapters. All writes must pass through validated, authorized backend services.
 
 ## Phase 2, step 1 — Private profiles
 
@@ -113,7 +113,7 @@ URVI_LLM_PROVIDER selects one destination. Each call uses an asynchronous HTTPX 
 
 POST /api/kisan/agent requires the Kisan session, matching X-URVI-Account, X-URVI-Request set to 1 and a matching origin when supplied. The request accepts message (1–500 characters), optional product (1–80 characters) and optional six-digit pin_code. Unknown fields are rejected. Account, role, provider and confirmation flags cannot be supplied in the body.
 
-A successful response contains intent, reply, listings and bookings. Lists are limited to five records each. The graph reads through existing services using synchronous worker nodes after asynchronous intent classification. No database session is held while awaiting inference. Reads use the current user's profile and booking history or the farmer-visible availability projection. Responses use the existing no-store middleware. There is no new table, migration or model-facing database interface.
+A successful response contains intent, reply, listings and bookings. Lists are limited to five records each. The graph reads through existing services using synchronous worker nodes after asynchronous tool selection and validation. No database session is held while awaiting inference. Reads use the current user's profile and booking history or the farmer-visible availability projection. Responses use the existing no-store middleware. There is no new table, migration or model-facing database interface.
 
 Missing sessions return 401. Disallowed roles, mismatched accounts and failed request guards return 403. Invalid input returns 422. Provider errors, malformed model output and database failures return 503 without forwarding upstream content.
 
@@ -123,4 +123,12 @@ POST /api/vyapari/agent uses the existing inventory Owner dependency, which chec
 
 ShopQuestion requires message (1–500 characters). Optional fields are product (1–80 characters), period (today, 7d, 30d or all) and booking status (pending, accepted, ready, collected, rejected or cancelled). Extra fields are rejected. ShopAnswer includes intent, reply, count, inventory and bookings plus applicable period, status, bags, reserved and total_inr fields.
 
-The graph invokes shop_inventory, history or sales_summary after classification. The dashboard and agent share stock projections and the backend computes all report totals. Booking creation and sales use the same India calendar boundaries. The graph creates no new persistent state.
+The graph invokes shop_inventory, history or sales_summary after tool validation. The dashboard and agent share stock projections and the backend computes all report totals. Booking creation and sales use the same India calendar boundaries. The graph creates no new persistent state.
+
+## Phase 3, step 4 — Native function calls
+
+Both existing agent routes now use the provider protocol's tool_call method. The ordinary chat method still returns text and rejects unexpected tool calls. ToolRequest adds server-defined function schemas to the shared message format. Adapters normalize [Groq function calls](https://console.groq.com/docs/tool-use/local-tool-calling) and [Ollama function calls](https://docs.ollama.com/capabilities/tool-calling) into a ToolCall with a name and argument object.
+
+Groq requests require tool selection and disable parallel calls. The adapter checks the tool_calls finish reason and decodes JSON arguments. Ollama must report completion with stop and provide an argument object. Both adapters check the assistant role, reject duplicate JSON keys, require a single call and check the advertised function name. The execution node handles role and argument validation separately. Invalid responses produce a generic 503. Client request validation and 401, 403 and 422 behavior remain unchanged.
+
+The [tool catalog](AGENT_DESIGN.md#phase-3-step-4--validated-tools) describes permissions and local bindings. No new database objects, endpoint paths or public write permissions are introduced.

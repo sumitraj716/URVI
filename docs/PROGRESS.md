@@ -1,6 +1,15 @@
 # Progress
 
-## Current milestone — Phase 3, step 3 verified
+## Current milestone — Phase 3, step 4 verified
+
+[Implementation fafe143](https://github.com/sumitraj716/URVI/commit/fafe143c0ba13fcfa2b9bd7bba3e1d47ea4d82a0) adds native function selection, strict argument schemas and authorized LangChain tool execution for both LangGraph agents.
+
+- Changed backend/agents/{tools,kisan,kisan_intent,vyapari,vyapari_intent}.py, backend/llm/{__init__,providers,types}.py and backend/tests/{integration_kisan,integration_vyapari,test_kisan,test_tools}.py. Updated README and the architecture, agent design, roadmap, decisions, progress and evidence documents.
+- Passed 28 backend unit/API tests, 50 PostgreSQL integration tests and 32 frontend tests. Dependency checks, migration round trip, schema comparison, readiness, route registration, proxy checks and Vite production build passed. Both models passed nine final synthetic tool-selection examples. Verified live Groq execution through both local endpoints and removed temporary data.
+- No new packages, API paths or schema changes. Uses existing LangChain Core, LangGraph, Pydantic and HTTPX. Requires a model with native tool support. No known blocking failures. A valid call can still reflect an incorrect interpretation. The graphs permit one read-only call per request and retain no conversation state.
+- Next implement Phase 3, step 5, conversation state and explicit confirmations. Bind reviewed actions to the authenticated user and recheck permissions and current business state before execution.
+
+## Phase 3, step 3 verified
 
 [Implementation 73dac5e](https://github.com/sumitraj716/URVI/commit/73dac5e06b21dd3b90000f051ca35f206a6e6b85) adds the authenticated Vyapari graph for inventory, low-stock alerts, booking summaries and gross sales.
 

@@ -83,3 +83,11 @@ Open work includes broader multilingual evaluation, provider quota controls, con
 - Keep the agent read-only until validated tools and confirmation state are implemented. Limit previews to five rows while retaining full totals.
 
 Open work includes larger report pagination, broader language and time-range evaluation and provider quota controls.
+
+## Adopted in Phase 3, step 4
+
+- Replace free-text label routing with native tool proposals. Retain the text API for standalone connectivity checks. Require one complete call per model turn to bound execution and avoid ambiguous batches.
+- Publish schemas derived from strict Pydantic models and validate again at dispatch. Share validation code and keep disjoint role registries. Reuse the installed LangChain Core StructuredTool and existing backend services.
+- Preserve local filters, authorization and response rendering. Keep all agent tools read-only while conversation state and confirmations are pending. Do not retry malformed calls or forward business results to a provider.
+
+Proposed for step 5 are expiring, user-bound pending actions and replay protection. These are not implemented in step 4.

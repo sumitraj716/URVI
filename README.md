@@ -3,7 +3,7 @@
 
 URVI is a planned voice-first agricultural assistant for farmers and fertilizer retailers in Bihar, India. The Kisan and Vyapari agents will help people discover fertilizer, manage stock and handle bookings in everyday Hindi, Bhojpuri and Hinglish.
 
-**Phase 3, step 3** — The read-only Kisan and Vyapari agent APIs run on LangGraph with Groq or Ollama. Chat and voice interfaces are pending. Farmers can book shared fertilizer. Retailers can manage inventory, pickups, walk-in sales and sales reports. URVI has no official government integration.
+**Phase 3, step 4** — The Kisan and Vyapari APIs use LangGraph and validated, read-only tools with Groq or Ollama. Chat and voice interfaces are pending. Farmers can book shared fertilizer. Retailers can manage inventory, pickups, walk-in sales and sales reports. URVI has no official government integration.
 
 ## Run locally
 
@@ -85,7 +85,7 @@ Reports start with sales recorded from migration 0006 onward. URVI does not proc
 
 ## Check an LLM provider
 
-The business APIs and automated tests run without a model or key. Agent intent classification requires a running provider. Run the optional checks below from the repository root. Settings come from the backend process environment. URVI does not load .env automatically. Never put secrets in frontend variables, Git or chat.
+The business APIs and automated tests run without a model or key. Agent tool selection requires a running provider and a model that supports native function calls. Run the optional checks below from the repository root. Settings come from the backend process environment. URVI does not load .env automatically. Never put secrets in frontend variables, Git or chat.
 
 ### Local Ollama
 
@@ -104,6 +104,14 @@ URVI_LLM_PROVIDER=groq .venv/bin/python -m backend.llm
 ```
 
 A successful check prints the provider and finish reason without showing the generated text. A nonzero exit signals a failure. For configuration errors check the provider, model, Groq key if applicable, and timeout. For unavailable or timeout errors check connectivity and model readiness. The default timeout is 60 seconds. Set `URVI_LLM_TIMEOUT_SECONDS` above zero and up to 300 for slower loads. Run `.venv/bin/python -m unittest backend.tests.test_llm` for offline adapter tests.
+
+## Verify tool calling
+
+The provider greeting above tests text generation only. For live tool checks, try the authenticated agent examples below. The tested models are Groq `openai/gpt-oss-20b` and local Ollama `qwen2.5:3b`. Ask in ordinary language. The API accepts no client-supplied tool name, arguments, identity or confirmation flag in the request body.
+
+A valid request returns the existing structured agent response. If a provider returns plain text, malformed arguments or multiple calls, the API returns a generic 503 and skips execution. Check model support and provider availability before retrying. No automatic retry or provider switch occurs.
+
+Run `.venv/bin/python -W error -m unittest backend.tests.test_tools` for offline validation checks. Run the migration suite below for both graphs with isolated accounts. See the [role-specific tool catalog](docs/AGENT_DESIGN.md#phase-3-step-4--validated-tools).
 
 ## Try the Kisan Agent
 
