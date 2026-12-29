@@ -22,7 +22,7 @@
 - [ ] BHASHINI integration (deferred by request)
 - [x] ElevenLabs integration for speech-to-text and text-to-speech
 - [x] Natural Hindi-Bhojpuri language testing ([synthetic evaluation and open limitations](LANGUAGE_EVALUATION.md))
-- [ ] Streaming voice interaction
+- [x] Streaming voice interaction ([API and browser transport](STREAMING_VOICE.md))
 - [ ] Provider fallback
 
 ## Phase 5 — Frontend integration

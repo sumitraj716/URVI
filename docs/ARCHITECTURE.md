@@ -158,3 +158,11 @@ Both roles use the same /api/speech routes. FastAPI checks the session, account 
 backend/speech.py implements SpeechProvider using the existing async HTTPX dependency. The backend sends a fixed filename and multipart audio to [ElevenLabs transcription](https://elevenlabs.io/docs/api-reference/speech-to-text/convert) with automatic language detection. [Speech synthesis](https://elevenlabs.io/docs/api-reference/text-to-speech/convert) uses the configured voice and returns MP3. The host is fixed, redirects and retries are disabled, and each call has a 45-second deadline. Audio is capped at 5 MiB and upstream transcript JSON at 512 KiB.
 
 URVI keeps speech payloads in memory for the request, drops provider metadata, returns generic errors and sets no-store. External provider retention is outside URVI's control. No database migration or LLM call is involved.
+
+## Phase 4, step 4 — Streaming voice
+
+Vite forwards WebSocket upgrades under /api. frontend/src/voice.js opens one same-origin operation and delivers partial text, a final transcript for review or MP3 bytes to the caller. The [streaming guide](STREAMING_VOICE.md) defines the messages and limits. The route is independent of Swagger's HTTP endpoints.
+
+backend/voice_routes.py checks the Origin and login cookie before acceptance, then validates the account UUID and role before reserving the shared speech budget. It checks the session every three seconds and again before sending a final transcript. A bounded eight-frame queue connects the socket reader to the provider. Completion, disconnect, timeout or error cancels outstanding work and releases the per-account slot.
+
+backend/realtime.py calls [ElevenLabs realtime transcription](https://elevenlabs.io/docs/api-reference/speech-to-text/v-1-speech-to-text-realtime) with scribe_v2_realtime. backend/speech.py streams [ElevenLabs speech synthesis](https://elevenlabs.io/docs/api-reference/text-to-speech/stream) using the same voice and model as file synthesis. Credentials remain in backend provider headers. Responses expose only validated transcript text and audio, with generic close codes on failure. There is no new database state.

@@ -3,7 +3,7 @@
 
 URVI is a planned voice-first agricultural assistant for farmers and fertilizer retailers in Bihar, India. The Kisan and Vyapari agents will help people discover fertilizer, manage stock and handle bookings in everyday Hindi, Bhojpuri and Hinglish.
 
-**Phase 4 in progress** — The Kisan and Vyapari APIs support multi-turn conversations and explicitly confirmed actions. LangGraph runs with Groq or Ollama for tool-based reads. ElevenLabs speech conversion is available through the API. Chat and voice interfaces are pending. Farmers can book shared fertilizer. Retailers can manage inventory, pickups, walk-in sales and sales reports. URVI has no official government integration.
+**Phase 4 in progress** — The Kisan and Vyapari APIs support multi-turn conversations and explicitly confirmed actions. LangGraph runs with Groq or Ollama for tool-based reads. ElevenLabs supports file conversion and streaming speech. Chat and voice interfaces are pending. Farmers can book shared fertilizer. Retailers can manage inventory, pickups, walk-in sales and sales reports. URVI has no official government integration.
 
 ## Run locally
 
@@ -182,6 +182,10 @@ Live requests send the supplied text or audio to ElevenLabs and may consume cred
 3. POST /api/speech/transcribe with audio/mpeg selected and upload the MP3 as the raw body. Check the returned text for नमस्ते and मदद. Review the wording before sending a separate agent turn. A transcript never confirms an action.
 
 Text and transcripts are limited to 500 characters. Use raw WAV, WebM or MP3 up to 5 MiB. The server checks container signatures. Shorten clips if conversion fails. HTTP 429 indicates the local rate limit, 502 indicates failed conversion or invalid output, and 503 indicates unavailable configuration or service. Check permissions and quota privately. Automated speech tests use synthetic fixtures and require no API key.
+
+## Stream voice
+
+With the same speech configuration, restart the API and Vite. Follow the [streaming guide](docs/STREAMING_VOICE.md) to try a synthetic speech round trip with either account. The WebSocket at `/api/speech/stream` supports live partial transcripts and incremental MP3 output. It requires a signed-in session and a matching origin. The browser transport is in frontend/src/voice.js. Microphone and playback controls are planned for Phase 5.
 
 ## Check regional language handling
 

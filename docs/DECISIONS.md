@@ -111,3 +111,9 @@ Open proposals include multiple conversations per login, configurable timeouts, 
 Keep a deterministic offline corpus and make credit-consuming speech checks opt-in. Score business details and style separately. Retain strict failures for style differences so later changes can be compared. Preserve the existing speech provider and shared voice during evaluation.
 
 An explicit speaker preference for reply style and script remains a proposal pending regional review.
+
+## Adopted in Phase 4, step 4
+
+- Use one short WebSocket per operation for ordered audio, partial transcripts and disconnect cancellation. Require a matching Origin and authenticated session plus an account UUID in the first message. Browser sockets cannot set the custom HTTP request headers. Existing HTTP guards remain unchanged.
+- Use manual end-of-utterance signaling to keep recording under the caller's control. Keep the existing shared voice and pinned HTTPX and websockets packages. Limit concurrent use to one active stream per account in the development worker.
+- Defer automatic fallback to step 5 and microphone UI to Phase 5. Shared multi-worker quotas and native-speaker evaluation remain open.

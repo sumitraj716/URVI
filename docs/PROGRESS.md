@@ -1,6 +1,15 @@
 # Progress
 
-## Current milestone — Phase 4, step 3 evaluation performed
+## Current milestone — Phase 4, step 4 verified
+
+[Implementation 1e16831](https://github.com/sumitraj716/URVI/commit/1e16831e516ebf41f63c2f3ce0575a33a8f40d83) adds authenticated, interruptible streaming speech for both roles. See the [protocol and local example](STREAMING_VOICE.md).
+
+- Added backend/realtime.py, backend/voice_routes.py, backend/tests/test_realtime.py, backend/tests/integration_voice.py, frontend/src/voice.js, frontend/src/voice.test.js and docs/STREAMING_VOICE.md. Updated backend/main.py, backend/speech.py, frontend/vite.config.js, scripts/test_migrations.sh, README, architecture, agent design, decisions, roadmap, progress and evidence.
+- Passed 48 backend unit/API, 73 disposable PostgreSQL integration and 36 frontend tests. Dependency, migration, 0007 schema, readiness, proxy, production build and browser example syntax checks passed. Live synthetic Hindi through Vite produced 48 MP3 chunks and three partial results before the final transcript. Temporary accounts removed.
+- No new dependencies or migration. Live speech needs ElevenLabs access, quota and a WebSocket-capable proxy. No known blocking failure. Per-worker limits, 30-second utterances and the previous Hinglish style issues remain. Browser transport tests used simulated sockets. Physical capture, playback controls and regional field tests remain pending.
+- Next implement provider fallback in Phase 4, step 5. BHASHINI remains deferred. Preserve explicit transcript review and confirmation.
+
+## Phase 4, step 3 evaluation performed
 
 [Implementation d195ad4](https://github.com/sumitraj716/URVI/commit/d195ad40815ff0dbfb0d4673768dcdbd243c6c5d) adds reusable language checks, broader fertilizer and bag recognition, ambiguity checks and localized clarification when no choices match.
 

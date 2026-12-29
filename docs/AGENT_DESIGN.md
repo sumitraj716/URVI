@@ -114,3 +114,7 @@ Use the shared female voice for short, non-sensitive replies in the speaker's st
 Local topic extraction recognizes split DAP and NPK spellings before vocabulary filtering. Both roles recognize additional Bhojpuri cues. The conversation parser handles Devanagari digits, common number words through five, बोरी and plural forms, बैग, bori and bags. A standalone quantity such as दू बोरी चाहीं can start a draft after an availability question. Common ranges and competing counts in booking commands are rejected. Use structured fields for corrections and unsupported forms.
 
 The [evaluation](LANGUAGE_EVALUATION.md) checks the local interpretation before model routing. Style selection is heuristic. Keep the transcript editable and allow the speaker to correct wording before sending an agent turn.
+
+## Phase 4, step 4 — Streaming boundaries
+
+Replace the pending hypothesis on each partial event. A final event ends recognition for one utterance. Show the text for review before a separate role-specific agent turn. The socket accepts no tool requests, decisions, session overrides or voice overrides. Never speak an entire private draft or treat a provider audio commit as a business confirmation. On interruption, discard incomplete speech and stop playback. Cancel on account changes.
