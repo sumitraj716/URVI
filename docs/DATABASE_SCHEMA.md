@@ -54,3 +54,9 @@ Writes lock the account row before checking profile version so concurrent first 
 - A unique pickup_code is present only in ready state. The local prototype stores it in readable form for the farmer to retrieve across sessions. Keep database access restricted. Pickup instructions are limited to 240 characters. Neither code nor instructions are copied into events.
 - booking_events records booking, actor, status and time once per reached state. Reserve, release and collect also append stock_events in the same database transaction. Their signed deltas refer to available bags, so collection has delta zero.
 - Creation locks the acting farmer and shop account before the item. Transitions lock the acting account, scoped booking and item. Version checks and row locks serialize stock changes. Downgrade to 0004 refuses outstanding reservations. With no holds, it still destroys booking history. Run migration tests only against the disposable database.
+
+## Revision 0006 — Sales
+
+- urvi.sales stores a UUID primary key, item_id referencing stock_items, stock_version after the change, positive integer bags, positive numeric(10,2) price_inr per bag and indexed timezone-aware sold_at with a database default.
+- Unique (item_id, stock_version) permits one sale per inventory revision. Nullable unique booking_id references bookings for collections. Walk-ins leave it null. The immutable pack supplies owner, name and weight. Foreign keys restrict deletion of referenced records.
+- An unpriced booking receives its agreed price at pickup. Totals are derived. No earlier collections are backfilled. Downgrading to 0005 drops all sales without reversing stock changes or pickups. Use a disposable database for rollback tests.

@@ -1,6 +1,15 @@
 # Progress
 
-## Current milestone — Phase 2, step 3
+## Current milestone — Phase 2 complete, step 4 verified
+
+[Implementation 44adfe1](https://github.com/sumitraj716/URVI/commit/44adfe1584a29aa0c50e35a1ab436ed2325093ab) adds confirmed walk-in sales, automatic pickup sales and private Vyapari reports.
+
+- Changed backend/main.py, models.py, bookings.py, sales.py, sales_routes.py, migration 0006, integration_bookings.py, integration_sales.py and scripts/test_migrations.sh. Changed frontend/src/Account.jsx, Bookings.jsx, Sales.jsx, sales.js and sales.test.js. Updated README, architecture, schema, agent design, decisions, roadmap, progress and evidence.
+- Passed 8 backend unit/API, 36 PostgreSQL integration and 32 frontend tests. Dependency check, migration round trip, schema comparison, API readiness, proxy origin checks and production build passed. Local database is at 0006. Verified a walk-in in the browser and removed the temporary data.
+- No known blocking failures or new dependencies. Uses existing Python, PostgreSQL and Node environments and Asia/Kolkata timezone data. Reports load the whole selected period and require refresh. No historical backfill, sale reversals or payment handling.
+- Next implement Phase 3, step 1, the interchangeable LLM provider interface for Groq and Ollama.
+
+## Phase 2, step 3
 
 [Implementation ecbcdf8](https://github.com/sumitraj716/URVI/commit/ecbcdf8e74cc06e1de443e207601fbd7696c166c) adds confirmed reservations, role-specific booking actions, pickup instructions, one-time codes and active and historical booking views.
 

@@ -3,7 +3,7 @@
 
 URVI is a planned voice-first agricultural assistant for farmers and fertilizer retailers in Bihar, India. The Kisan and Vyapari agents will help people discover fertilizer, manage stock and handle bookings in everyday Hindi, Bhojpuri and Hinglish.
 
-**Phase 2, step 3** — Farmers can book shared fertilizer and retailers can manage requests through collection. Sales management is pending. URVI has no official government integration.
+**Phase 2 complete** — Farmers can book shared fertilizer. Retailers can manage inventory, pickups, walk-in sales and sales reports. URVI has no official government integration.
 
 ## Run locally
 
@@ -72,7 +72,16 @@ Use two separate browser sessions or sign out between roles. Start with a shared
 3. **Kisan** — Wait for **Ready** before visiting. Show the booking reference and private 12-character URVI code only to the retailer at pickup. This code is for the local app only.
 4. **Vyapari** — Select **Confirm pickup** for that reference, enter the farmer's code and confirm the handover. Both parties can find the collected request under **History**.
 
-Only one active booking per farmer and pack is allowed. Farmers can cancel pending, accepted or ready requests before collection. Cancellation and rejection release the bags. Holds have no automatic expiry. Collection consumes the hold without a second deduction. No payment or sales record is created. After a connection error, check Bookings before retrying.
+Only one active booking per farmer and pack is allowed. Farmers can cancel pending, accepted or ready requests before collection. Cancellation and rejection release the bags. Holds have no automatic expiry. Collection consumes the hold without a second deduction. A successful pickup records one sale. For a booking without a price, enter the agreed price per bag before confirming. Otherwise the original booking price applies. After a connection error, check Bookings before retrying.
+
+## Record and review sales
+
+1. Sign in as a Vyapari and open **Sales**. For a counter purchase without a booking, choose **New walk-in sale**. Choose an active pack, enter the bags and check the INR price per bag. Changing this price affects only this sale.
+2. Choose **Review sale** and check the total and remaining bags. **Confirm sale** deducts available stock and records the sale together. Reserved bags stay protected. After a connection error, refresh the report and check history before trying again.
+3. For a booked purchase use **Confirm pickup** in **Bookings** only. Check the booking reference in Sales after pickup.
+4. Select today, the last 7 or 30 calendar days including today (India time), or all time. Compare gross sales, bags and transactions with the individual entries. Use **Refresh** to see new activity.
+
+Reports start with sales recorded from migration 0006 onward. URVI does not process payments, returns or refunds. Confirmed sales cannot be edited in the app.
 
 ## Verify
 
@@ -88,7 +97,7 @@ npm test
 npm run build
 ```
 
-With both development servers running, run `node check-proxy.js` from frontend/ to verify accepted and rejected origins. The migration script also runs the PostgreSQL authentication, profile, inventory and booking tests against its disposable database.
+With both development servers running, run `node check-proxy.js` from frontend/ to verify accepted and rejected origins. The migration script also runs the PostgreSQL authentication, profile, inventory, booking and sales tests against its disposable database.
 
 Use `npm run preview` in frontend/ to test the built files locally with FastAPI running. Static hosting requires a separate reverse proxy for /api.
 

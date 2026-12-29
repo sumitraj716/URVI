@@ -50,3 +50,11 @@ Business schemas, retailer verification, recovery, voice configuration and relea
 - Require the listing revision at booking and expected status at each transition. Capture the reviewed shop details and price. Hiding a listing or editing a profile prevents new requests against stale details without invalidating existing reservations.
 - Use a one-time 12-character URVI pickup code and retailer-entered instructions. The code is an application handover check only. No government verification or payment is involved.
 - Manual refresh continues pending real-time updates. Expiry, retailer handling of no-shows, code-at-rest protection and dedicated attempt limits need decisions before production. Sales management remains separate.
+
+## Adopted in Phase 2, step 4
+
+- Record one sale at successful handover to avoid counting cancelled requests or deducting available stock twice. Preserve the booked price. Require the retailer to enter the agreed price if none was recorded.
+- Sell available bags directly for walk-ins. Lock stock and check its reviewed version to prevent duplicate submissions. Manual removals remain corrections or losses.
+- Use INR gross amounts and India calendar days including today. Keep earlier collections outside the ledger because historical transaction details cannot be verified. Sales do not establish payment status.
+
+Open proposals include paginated reports and auditable reversal entries. Neither is implemented.

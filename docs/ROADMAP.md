@@ -9,7 +9,7 @@
 - [x] Farmer and retailer profiles
 - [x] Fertilizer inventory
 - [x] Booking lifecycle
-- [ ] Sales management
+- [x] Sales management
 
 ## Phase 3 — Agentic AI
 - [ ] LLM provider abstraction

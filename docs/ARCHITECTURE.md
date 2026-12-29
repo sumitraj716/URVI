@@ -72,7 +72,7 @@ Inventory.jsx opens the reservation form in Bookings.jsx. The client uses bookin
 | --- | --- |
 | GET /api/bookings | Return only the current farmer's requests or the current shop's bookings, newest first. |
 | POST /api/bookings | Farmer submits item_id, listing version and bags. Recheck active retailer, profile sharing, stock, version and duplicate status under locks. Return 201 for a pending hold. |
-| PATCH /api/bookings/{booking_id} | Submit action and expected_status. Ready requires instructions. Collect requires code. Return the updated receipt. |
+| PATCH /api/bookings/{booking_id} | Submit action and expected_status. Ready requires instructions. Collect requires code and, for unpriced bookings, price_inr. Return the updated receipt. |
 
 | Start | Actor and action | Result | Stock effect |
 | --- | --- | --- | --- |
@@ -83,4 +83,17 @@ Inventory.jsx opens the reservation form in Bookings.jsx. The client uses bookin
 | Pending, accepted or ready | Farmer cancels | Cancelled | Release hold |
 | Ready | Retailer verifies pickup | Collected | Clear hold without changing available bags |
 
-Terminal states allow no more changes. Unauthorized roles get 403 and unrelated booking IDs return 404. Stale, duplicate, insufficient-stock and incorrect-code requests return 409. Validation failures return 422. The shop identifies requests by reference without receiving the farmer's private profile. Only the farmer receives the ready code. Collection or cancellation clears the code and instructions. Receipts use the booked price, with no total when unpriced. GET responses refresh on tab entry or manual refresh.
+Terminal states allow no more changes. Unauthorized roles get 403 and unrelated booking IDs return 404. Stale, duplicate, insufficient-stock and incorrect-code requests return 409. Validation failures return 422. The shop identifies requests by reference without receiving the farmer's private profile. Only the farmer receives the ready code. Collection or cancellation clears the code and instructions. Receipts use the booked price, with no total until an agreed price is supplied for an unpriced pack. GET responses refresh on tab entry or manual refresh.
+
+## Phase 2, step 4 — Sales management
+
+Both endpoints require the authenticated Vyapari and matching account header. Writes also use the existing request and origin checks.
+
+| Endpoint | Contract |
+| --- | --- |
+| POST /api/vyapari/sales | Submit item_id, version, bags, price_inr and confirmed=true for a walk-in. Returns 201 with the receipt. |
+| GET /api/vyapari/sales | Select period today (default), 7d, 30d or all. Returns period, bags, total_inr and sales in descending time order. |
+
+The service locks the shop account and owned item. Missing or unrelated stock returns 404. Archived, stale or insufficient stock returns 409. Invalid quantities, prices or confirmation return 422. The available balance, stock event and receipt commit together. A walk-in price leaves the listing unchanged.
+
+Booking collection calls the sales service inside the existing transaction. The booked price is fixed. A missing agreed price on an unpriced booking returns 422 and rolls back the transition. Each receipt includes the pack, quantity, unit price, calculated total, timestamp and optional booking reference. Reports exclude pickup codes and personal profiles. The server sums decimal amounts for the authenticated shop using calendar days in Asia/Kolkata.

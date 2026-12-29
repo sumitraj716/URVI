@@ -61,3 +61,11 @@ For each milestone record phase, task, development model, changes, commit refere
 - Verified access denial, confirmation, stale requests, hidden listings, duplicate prevention, price snapshots, release, invalid codes, replay rejection and the event sequence. Last-stock races and simultaneous cancellation and pickup each had one successful outcome.
 - Browser test used two temporary accounts and three fictional bags. Confirming two bags left one available and two reserved. After acceptance, instructions, readiness and code-verified pickup, history showed collected with one available and zero reserved. Removed the temporary records. Reproduction steps are in README.
 - Verification was local. No sales, deployment, external verification or real-time notification claims are made.
+
+## Phase 2, step 4 — Sales management
+
+- OpenAI Codex (GPT-6) implemented [transactional sales and shop reports](https://github.com/sumitraj716/URVI/commit/44adfe1584a29aa0c50e35a1ab436ed2325093ab). No application AI provider was involved.
+- Passed 8 backend unit/API tests, 36 PostgreSQL integration tests and 32 frontend tests. Verified migration round trip, local revision 0006, schema consistency, dependencies, readiness, proxy origin handling and Vite production build.
+- Tests covered role and shop isolation, required confirmation, duplicate submissions, concurrent sales against reserved stock, price snapshots, failed collection rollback, agreed prices and IST date boundaries.
+- The local browser test used five simulated bags. Reviewing and confirming two at ₹100.25 produced one ₹200.50 entry and left three available with zero reserved. Removed the temporary account and records. See README for reproduction.
+- Verification was local. No payments, refunds, historical backfill or production deployment were tested or added.

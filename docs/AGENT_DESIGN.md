@@ -15,3 +15,7 @@ Use the Kisan availability projection for farmer stock queries. Only Vyapari may
 ## Booking boundary for future agents
 
 Use the authenticated participant and the booking service. Present the pack, shop, quantity and known total before asking for confirmation. Submit the reviewed listing version or expected status. On conflict, refresh and obtain fresh confirmation. Never infer acceptance, collection or payment. Keep pickup codes out of model prompts, speech, transcripts and logs. Use the signed-in UI for code display and entry. This milestone adds no agent or speech provider.
+
+## Sales boundary for future agents
+
+Only a Vyapari may request the signed-in shop's sales report or record a walk-in. Show the pack, quantity, price, total and remaining stock before requesting explicit confirmation. Pass the reviewed version and re-confirm after a conflict. Check history after an uncertain result. Use the booking flow for pickups to prevent duplicate sales. Never infer payments from gross totals or send pickup codes to a model.
