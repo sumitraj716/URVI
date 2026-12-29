@@ -1,8 +1,10 @@
-"""Short, non-streaming speech conversions. No session or agent state."""
+"""Short speech conversions. No session or agent state."""
 
 import asyncio
 import os
 import re
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import aclosing
 from typing import Any, Protocol
 
 import httpx
@@ -34,6 +36,9 @@ class SpeechText(BaseModel):
 
 
 class SpeechProvider(Protocol):
+    def stream_audio(self, message: SpeechText) -> AsyncIterator[bytes]: ...
+    async def stream_text(self, frames: AsyncIterator[bytes],
+                          partial: Callable[[SpeechText], Awaitable[None]]) -> SpeechText: ...
     async def transcribe(self, audio: bytes, media: str) -> SpeechText: ...
     async def synthesize(self, message: SpeechText) -> bytes: ...
 
@@ -60,7 +65,8 @@ class ElevenLabs:
         self._key = key
         self._voice = voice
 
-    async def _post(self, path: str, accept: str, limit: int, **kwargs: Any) -> bytes:
+    async def _chunks(self, path: str, accept: str, limit: int,
+                      **kwargs: Any) -> AsyncIterator[bytes]:
         headers = {"xi-api-key": self._key.get_secret_value(), "Accept": accept}
         try:
             async with asyncio.timeout(45), httpx.AsyncClient(
@@ -73,14 +79,41 @@ class ElevenLabs:
                     media = response.headers.get("content-type", "").split(";")[0].lower()
                     if response.status_code != 200 or media != accept:
                         raise SpeechError()
-                    result = bytearray()
+                    size = 0
                     async for chunk in response.aiter_bytes():
-                        if len(result) + len(chunk) > limit:
+                        size += len(chunk)
+                        if size > limit:
                             raise SpeechError()
-                        result.extend(chunk)
-                    return bytes(result)
+                        yield chunk
         except (httpx.HTTPError, TimeoutError):
             raise SpeechUnavailable() from None
+
+    async def _post(self, path: str, accept: str, limit: int, **kwargs: Any) -> bytes:
+        return b"".join([part async for part in self._chunks(path, accept, limit, **kwargs)])
+
+    async def stream_text(self, frames: AsyncIterator[bytes],
+                          partial: Callable[[SpeechText], Awaitable[None]]) -> SpeechText:
+        from backend.realtime import recognize
+
+        return await recognize(self._key, frames, partial)
+
+    async def stream_audio(self, message: SpeechText) -> AsyncIterator[bytes]:
+        chunks = self._chunks(
+            f"text-to-speech/{self._voice}/stream", "audio/mpeg", MAX_AUDIO,
+            params={"output_format": "mp3_44100_128"},
+            json={"model_id": "eleven_multilingual_v2", "text": message.text},
+        )
+        async with aclosing(chunks):
+            prefix = bytearray()
+            async for part in chunks:
+                prefix.extend(part)
+                if len(prefix) > 12:
+                    break
+            if not matches_audio(prefix, "audio/mpeg"):
+                raise SpeechError()
+            yield bytes(prefix)
+            async for part in chunks:
+                yield part
 
     async def synthesize(self, message: SpeechText) -> bytes:
         audio = await self._post(

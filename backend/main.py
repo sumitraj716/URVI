@@ -16,6 +16,7 @@ from backend.profiles import router as profile_router
 from backend.inventory_routes import router as inventory_router
 from backend.speech import SpeechError, SpeechUnavailable
 from backend.speech_routes import router as speech_router
+from backend.voice_routes import router as voice_router
 from backend.sales_routes import router as sales_router
 from backend.kisan_routes import router as kisan_router
 from backend.vyapari_routes import router as vyapari_router
@@ -24,6 +25,7 @@ from backend.conversation_routes import router as conversation_router
 app = FastAPI(title="URVI API")
 app.include_router(router)
 app.include_router(speech_router)
+app.include_router(voice_router)
 app.include_router(booking_router)
 app.include_router(profile_router)
 app.include_router(inventory_router)

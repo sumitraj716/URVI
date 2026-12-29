@@ -7,6 +7,6 @@ export default defineConfig({
     host: '127.0.0.1',
     strictPort: true,
     cors: false,
-    proxy: { '/api': { target: 'http://127.0.0.1:8000', changeOrigin: false } },
+    proxy: { '/api': { target: 'http://127.0.0.1:8000', changeOrigin: false, ws: true } },
   },
 })
