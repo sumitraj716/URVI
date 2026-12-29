@@ -53,4 +53,4 @@ assert database_ready()
 engine.dispose()
 print("Migration round trip passed")
 PY
-URVI_TEST_DB="$name" .venv/bin/python -W error -m unittest -v backend.tests.integration_auth backend.tests.integration_profiles backend.tests.integration_inventory backend.tests.integration_bookings backend.tests.integration_sales backend.tests.integration_kisan backend.tests.integration_vyapari
+URVI_TEST_DB="$name" .venv/bin/python -W error -m unittest -v backend.tests.integration_auth backend.tests.integration_profiles backend.tests.integration_inventory backend.tests.integration_bookings backend.tests.integration_sales backend.tests.integration_kisan backend.tests.integration_vyapari backend.tests.integration_conversation

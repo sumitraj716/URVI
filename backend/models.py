@@ -9,6 +9,7 @@ from sqlalchemy import (
     CheckConstraint, DateTime, Enum, ForeignKey, Index, Numeric, String,
     UniqueConstraint, func, text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.database import Base
@@ -170,3 +171,17 @@ class Sale(Base):
     bags: Mapped[int]
     price_inr: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     sold_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
+
+
+class Conversation(Base):
+    """One rotating continuation per login. Logout cascades to the draft."""
+
+    __tablename__ = "conversations"
+
+    session_digest: Mapped[bytes] = mapped_column(
+        ForeignKey("urvi.login_sessions.token_digest", ondelete="CASCADE"), primary_key=True
+    )
+    role: Mapped[str] = mapped_column(String(8))
+    turn_id: Mapped[UUID] = mapped_column(unique=True)
+    state: Mapped[dict] = mapped_column(JSONB)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
