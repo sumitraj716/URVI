@@ -3,7 +3,7 @@
 
 URVI is a planned voice-first agricultural assistant for farmers and fertilizer retailers in Bihar, India. The Kisan and Vyapari agents will help people discover fertilizer, manage stock and handle bookings in everyday Hindi, Bhojpuri and Hinglish.
 
-**Phase 3 complete** — The Kisan and Vyapari APIs support multi-turn conversations and explicitly confirmed actions. LangGraph runs with Groq or Ollama for tool-based reads. Chat and voice interfaces are pending. Farmers can book shared fertilizer. Retailers can manage inventory, pickups, walk-in sales and sales reports. URVI has no official government integration.
+**Phase 4 in progress** — The Kisan and Vyapari APIs support multi-turn conversations and explicitly confirmed actions. LangGraph runs with Groq or Ollama for tool-based reads. ElevenLabs speech conversion is available through the API. Chat and voice interfaces are pending. Farmers can book shared fertilizer. Retailers can manage inventory, pickups, walk-in sales and sales reports. URVI has no official government integration.
 
 ## Run locally
 
@@ -162,6 +162,27 @@ For follow-up questions, ask `{"message":"Urea sales"}` as a retailer, then send
 
 Follow-ups expire after 15 minutes of inactivity and reviews after five minutes, or earlier on session expiry or logout. A stale or expired review requires a fresh request. Plain agreement in chat cannot confirm. Keep pickup codes in **Bookings**. See [conversation actions](docs/AGENT_DESIGN.md#phase-3-step-5--conversation-actions) for all supported fields.
 
+## Try ElevenLabs speech
+
+Speech is optional. Enable text-to-speech and speech-to-text permissions for a backend key. Set `ELEVENLABS_API_KEY` in the ignored root .env using a private editor. Optionally set `ELEVENLABS_VOICE_ID` to a 20-character female voice ID available to your account. Both roles default to Sarah. Keep credentials out of Vite and browser requests.
+
+Start or restart the API in the backend terminal. With a trusted, shell-compatible .env, use the following from the repository root with shell tracing off.
+
+```sh
+set -a
+. ./.env
+set +a
+.venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+Live requests send the supplied text or audio to ElevenLabs and may consume credits. Use short synthetic examples. Never submit credentials, pickup codes or private recordings.
+
+1. Sign in as either role at 127.0.0.1. Open [API docs](http://127.0.0.1:8000/docs) in the same browser and get your account ID from GET /api/auth/me. In **Speech**, set X-URVI-Account to that ID and X-URVI-Request to 1 for both calls.
+2. POST /api/speech/synthesize with `{"text":"नमस्ते, मैं उर्वी हूँ। आपकी कैसे मदद करूँ?"}`. Save the returned MP3.
+3. POST /api/speech/transcribe with audio/mpeg selected and upload the MP3 as the raw body. Check the returned text for नमस्ते and मदद. Review the wording before sending a separate agent turn. A transcript never confirms an action.
+
+Text and transcripts are limited to 500 characters. Use raw WAV, WebM or MP3 up to 5 MiB. The server checks container signatures. Shorten clips if conversion fails. HTTP 429 indicates the local rate limit, 502 indicates failed conversion or invalid output, and 503 indicates unavailable configuration or service. Check permissions and quota privately. Automated speech tests use synthetic fixtures and require no API key.
+
 ## Verify
 
 From the repository root with the local cluster running and migrated, run the following checks.
@@ -176,7 +197,7 @@ npm test
 npm run build
 ```
 
-With both development servers running, run `node check-proxy.js` from frontend/ to verify accepted and rejected origins. The migration script also runs the PostgreSQL authentication, profile, inventory, booking, sales, agent and conversation test suites against its disposable database.
+With both development servers running, run `node check-proxy.js` from frontend/ to verify accepted and rejected origins. The migration script also runs the PostgreSQL authentication, profile, inventory, booking, sales, agent, conversation and speech test suites against its disposable database.
 
 Use `npm run preview` in frontend/ to test the built files locally with FastAPI running. Static hosting requires a separate reverse proxy for /api.
 

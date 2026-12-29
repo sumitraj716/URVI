@@ -102,3 +102,9 @@ The model-facing tools stay read-only. A separate LangGraph workflow recognizes 
 Use target_id for a pack or booking. A product with one eligible match can resolve automatically. Otherwise select from up to ten candidates or narrow the search. Missing fields are named in draft.missing. Use positive whole bags, reason for adjustments, instructions for readiness and price_inr for an unpriced walk-in. A listed price is the default walk-in price. A farmer booking preserves the listing price, including an unpriced listing.
 
 Only a separate decision carrying the latest review ID may authorize a write. Reject edits during review. Discard and start again to change reviewed details. The model has no decision tool. Status, ownership, active role and stock revision are rechecked by the business services. Ready responses omit the pickup code. Collection and its linked sale still require the signed-in pickup screen.
+
+## Phase 4, step 2 — Speech and user intent
+
+Speech conversion is independent of both graphs. Let the speaker review the transcript before sending a message to the authenticated role's conversation route. Ask for clarification on uncertain products, bag counts, prices and locations. Keep the explicit review and decision flow for writes. A spoken yes only produces text.
+
+Use the shared female voice for short, non-sensitive replies in the speaker's style. Keep pickup in Bookings. SpeechText rejects recognizable standalone 12-digit hexadecimal pickup codes in synthesis text and returned transcripts. This check cannot sanitize recordings before upload or reliably detect spoken secrets.

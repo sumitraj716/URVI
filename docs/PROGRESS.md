@@ -1,6 +1,15 @@
 # Progress
 
-## Current milestone — Phase 3 complete, step 5 verified
+## Current milestone — Phase 4, step 2 verified
+
+[Implementation 4187907](https://github.com/sumitraj716/URVI/commit/41879070202da2ed78ab604e0fcd8a25045fce08) adds authenticated ElevenLabs speech conversion for Kisan and Vyapari. Step 1, BHASHINI, is deferred by request.
+
+- Added backend/speech.py, backend/speech_routes.py, backend/tests/test_speech.py and backend/tests/integration_speech.py. Updated backend/main.py, .env.example, scripts/test_migrations.sh, README, architecture, agent design, decisions, roadmap, progress and evidence.
+- Passed 38 backend unit/API, 66 PostgreSQL integration and 32 frontend tests. Dependency checks, migration round trip, schema comparison at 0007, readiness, OpenAPI paths, proxy origin checks and production build passed. Live synthetic Hindi MP3 generation and transcription passed through the local proxy. Removed temporary accounts.
+- No new packages or schema changes. Live speech requires internet, an ElevenLabs key with both permissions, an accessible voice and available quota. No known blocking failure. The limiter is process-local and only MP3 was tested live. No microphone UI, streaming or fallback yet.
+- Next evaluate Hindi, Bhojpuri and Hinglish recognition and pronunciation with natural variations, fertilizer names and quantities in step 3.
+
+## Phase 3 complete, step 5 verified
 
 [Implementation 2ec2bf2](https://github.com/sumitraj716/URVI/commit/2ec2bf2fb692741f000f6365237548f5e5c06b74) adds session-bound multi-turn conversations with clarifications, expiring reviews, explicit confirmation, discard and replay protection for both roles.
 

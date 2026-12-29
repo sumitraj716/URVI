@@ -99,3 +99,9 @@ Proposed for step 5 are expiring, user-bound pending actions and replay protecti
 - Keep authorization and transaction boundaries in the backend. Serialize decisions per session, then use existing service locks and version checks. Consume stale reviews on business conflicts. Keep pickup verification in Bookings.
 
 Open proposals include multiple conversations per login, configurable timeouts, dedicated expiry cleanup and voice-specific confirmation UX.
+
+## Adopted in Phase 4, step 2
+
+- Defer BHASHINI at the user's request. Use ElevenLabs scribe_v2 and eleven_multilingual_v2 with Sarah as the configurable shared default. Regional voice quality remains to be evaluated.
+- Keep conversion separate from LangGraph and transaction confirmation. Use raw audio uploads and the existing HTTPX client for provider multipart encoding. This avoids another parser dependency and keeps credentials on the backend.
+- Limit short conversions in one worker and avoid automatic retries that could duplicate credit usage. Streaming, fallback and production quota controls remain open.

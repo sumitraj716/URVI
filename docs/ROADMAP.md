@@ -19,8 +19,8 @@
 - [x] Conversation state and confirmations
 
 ## Phase 4 — Voice intelligence
-- [ ] BHASHINI integration
-- [ ] ElevenLabs integration
+- [ ] BHASHINI integration (deferred by request)
+- [x] ElevenLabs integration for speech-to-text and text-to-speech
 - [ ] Natural Hindi-Bhojpuri language testing
 - [ ] Streaming voice interaction
 - [ ] Provider fallback

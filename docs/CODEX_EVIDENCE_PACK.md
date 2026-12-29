@@ -108,3 +108,10 @@ For each milestone record phase, task, development model, changes, commit refere
 - Tested all eight actions, missing details, ambiguous targets, role and session isolation, expiry, logout, discard, tampering, stale state and simultaneous follow-ups and confirmations. An initially failing unpriced sale test exposed a missing nullable snapshot field. Fixed it and reran the suite.
 - Live Groq openai/gpt-oss-20b checks through the proxy covered a farmer profile lookup and discard, then retailer stock lookup, clarification, review and confirmation. The delivery changed two simulated bags to five. Repeating the decision returned 409. Ollama qwen2.5:3b handled farmer booking history and retailer sales with a seven-day follow-up via the backend service. All test accounts and records were removed.
 - The models supplied read tool choices. Confirmation ran entirely in the backend. No production deployment, chat UI, voice interaction or real commerce was tested.
+
+## Phase 4, step 2 — ElevenLabs speech
+
+- OpenAI Codex (GPT-6) implemented [speech conversion for both roles](https://github.com/sumitraj716/URVI/commit/41879070202da2ed78ab604e0fcd8a25045fce08). See the [local reproduction steps](../README.md#try-elevenlabs-speech).
+- All 38 backend unit/API, 66 disposable PostgreSQL integration and 32 frontend tests passed. Verified dependency consistency, migration round trip, schema revision 0007, readiness, API paths, proxy origin handling and production build. Mocked tests covered both roles, account binding, invalid input, quotas, malformed provider output, redirects, timeouts and safe failures.
+- Live requests through Vite and FastAPI used a Kisan session with ElevenLabs eleven_multilingual_v2 and Sarah to generate a synthetic Hindi greeting. A Vyapari session sent that MP3 to scribe_v2. Both returned 200 and the transcript contained नमस्ते and मदद. Removed both temporary accounts. No user recordings or commerce transactions were involved.
+- This checks one synthetic round trip. Regional evaluation, microphone interaction, streaming and fallback remain pending. BHASHINI was deferred by request.

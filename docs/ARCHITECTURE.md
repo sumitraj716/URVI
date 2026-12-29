@@ -150,3 +150,11 @@ The LangGraph workflow merges validated fields into short-lived memory. It route
 Decisions bypass inference. The service locks the login and continuation, verifies expiry and permissions, then uses the existing transactional services. Review consumption and business effects commit together. A rejected business operation rolls back to a savepoint and consumes the stale review. A database failure rolls back the entire transaction. After an uncertain result check business history before retrying.
 
 Missing or expired login returns 401. Role, account and origin violations return 403. Inaccessible selections return 404. Reused, expired or outdated turns and business conflicts return 409. Invalid inputs return 422. Provider and database errors return generic 503 responses.
+
+## Phase 4, step 2 — Speech conversion
+
+Both roles use the same /api/speech routes. FastAPI checks the session, account ID, role, request header and supplied Origin. The single-worker limiter reserves up to 10 requests per account and 60 overall per rolling minute across both endpoints. Invalid inputs can consume a slot. Use shared limits and a provider spending cap before scaling.
+
+backend/speech.py implements SpeechProvider using the existing async HTTPX dependency. The backend sends a fixed filename and multipart audio to [ElevenLabs transcription](https://elevenlabs.io/docs/api-reference/speech-to-text/convert) with automatic language detection. [Speech synthesis](https://elevenlabs.io/docs/api-reference/text-to-speech/convert) uses the configured voice and returns MP3. The host is fixed, redirects and retries are disabled, and each call has a 45-second deadline. Audio is capped at 5 MiB and upstream transcript JSON at 512 KiB.
+
+URVI keeps speech payloads in memory for the request, drops provider metadata, returns generic errors and sets no-store. External provider retention is outside URVI's control. No database migration or LLM call is involved.
