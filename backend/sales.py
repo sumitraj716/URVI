@@ -1,5 +1,6 @@
 """Shop-scoped sales, priced in INR per bag."""
 
+from collections.abc import Callable
 from datetime import datetime, time, timedelta
 from decimal import Decimal
 from typing import Literal
@@ -79,14 +80,21 @@ def collection_sale(db: Session, item: StockItem, order: Booking, agreed: Decima
                 price_inr=order.price_inr, booking_id=order.id))
 
 
-def sales_summary(db: Session, user: Identity, period: Period) -> Summary:
+def period_bounds(period: Period) -> tuple[datetime, datetime] | None:
+    if period == "all":
+        return None
+    days = {"today": 1, "7d": 7, "30d": 30}[period]
+    midnight = datetime.combine(datetime.now(IST).date(), time.min, IST)
+    return midnight - timedelta(days=days - 1), midnight + timedelta(days=1)
+
+
+def sales_summary(db: Session, user: Identity, period: Period,
+                  matches: Callable[[str], bool] | None = None) -> Summary:
     query = select(Sale, StockItem).join(StockItem).where(StockItem.owner_id == user.id)
-    if period != "all":
-        days = {"today": 1, "7d": 7, "30d": 30}[period]
-        midnight = datetime.combine(datetime.now(IST).date(), time.min, IST)
-        query = query.where(Sale.sold_at >= midnight - timedelta(days=days - 1),
-                            Sale.sold_at < midnight + timedelta(days=1))
+    bounds = period_bounds(period)
+    if bounds:
+        query = query.where(Sale.sold_at >= bounds[0], Sale.sold_at < bounds[1])
     rows = db.execute(query.order_by(Sale.sold_at.desc(), Sale.id))
-    sales = [receipt(row, item) for row, item in rows]
+    sales = [receipt(row, item) for row, item in rows if matches is None or matches(item.name)]
     return Summary(period=period, bags=sum(s.bags for s in sales),
                    total_inr=sum((s.total_inr for s in sales), Decimal("0.00")), sales=sales)

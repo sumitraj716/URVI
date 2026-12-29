@@ -12,9 +12,9 @@ from backend.auth_routes import guard_write, require_role
 from backend.database import engine
 from backend.inventory import (
     Adjustment, Event, Item, Lifecycle, Listing, NewItem, Settings,
-    create_item, edit_item, listings, owned_item, snapshot,
+    create_item, edit_item, listings, owned_item, shop_inventory,
 )
-from backend.models import RetailerProfile, Role, StockEvent, StockItem
+from backend.models import Role, StockEvent
 
 router = APIRouter(prefix="/api", tags=["Inventory"])
 
@@ -35,11 +35,7 @@ StockChange = Annotated[Adjustment | Settings | Lifecycle, Body(discriminator="a
 @router.get("/vyapari/inventory")
 def inventory(user: Owner) -> list[Item]:
     with Session(engine) as db:
-        profile = db.get(RetailerProfile, user.id)
-        rows = db.scalars(select(StockItem).filter_by(owner_id=user.id).order_by(
-            StockItem.name_key, StockItem.bag_kg
-        ))
-        return [snapshot(row, profile) for row in rows]
+        return shop_inventory(db, user)
 
 
 @router.post("/vyapari/inventory", status_code=201, dependencies=[Depends(guard_write)])

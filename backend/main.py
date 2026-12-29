@@ -16,6 +16,7 @@ from backend.profiles import router as profile_router
 from backend.inventory_routes import router as inventory_router
 from backend.sales_routes import router as sales_router
 from backend.kisan_routes import router as kisan_router
+from backend.vyapari_routes import router as vyapari_router
 
 app = FastAPI(title="URVI API")
 app.include_router(router)
@@ -24,6 +25,7 @@ app.include_router(profile_router)
 app.include_router(inventory_router)
 app.include_router(sales_router)
 app.include_router(kisan_router)
+app.include_router(vyapari_router)
 
 
 @app.exception_handler(RequestValidationError)

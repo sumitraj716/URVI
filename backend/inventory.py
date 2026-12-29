@@ -102,6 +102,14 @@ def snapshot(row: StockItem, profile: RetailerProfile | None) -> Item:
     )
 
 
+def shop_inventory(db: Session, user: Identity) -> list[Item]:
+    profile = db.get(RetailerProfile, user.id)
+    rows = db.scalars(select(StockItem).filter_by(owner_id=user.id).order_by(
+        StockItem.name_key, StockItem.bag_kg
+    ))
+    return [snapshot(row, profile) for row in rows]
+
+
 def listings(db: Session) -> list[Listing]:
     query = (
         select(StockItem.id, StockItem.version, StockItem.name, StockItem.bag_kg, StockItem.bags,

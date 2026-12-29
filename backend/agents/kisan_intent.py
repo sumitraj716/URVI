@@ -1,23 +1,12 @@
 """Reduce farmer text to known topic words before model classification."""
 
-import re
 from typing import Literal, cast, get_args
 
+from backend.agents.language import ADVICE, BHOJPURI, PRODUCTS, select_words, style
 from backend.llm import ChatProvider, ChatRequest, Message, ProviderError
 
 Intent = Literal["profile", "availability", "bookings", "book", "cancel", "help"]
-Style = Literal["hindi", "bhojpuri", "hinglish"]
-PRODUCTS = {
-    "urea": ("urea", "यूरिया", "युरिया"),
-    "dap": ("dap", "डीएपी", "डायमोनियम"),
-    "npk": ("npk", "एनपीके"),
-    "potash": ("potash", "पोटाश"),
-    "mop": ("mop", "एमओपी"),
-    "ssp": ("ssp", "एसएसपी"),
-}
-ADVICE = {"dose", "dosage", "apply", "डालें", "डालना", "मात्रा", "खुराक"}
 NEAR = {"near", "nearby", "paas", "पास", "नजदीक", "नज़दीक", "आसपास"}
-BHOJPURI = {"हमरा", "हमार", "बा", "बानी", "चाहीं", "चाही", "खातिर", "बाटे", "दू"}
 TOPICS = set("""
 my farm profile land area acres crop village district details खेत जानकारी जमीन ज़मीन फसल गांव गाँव
 प्रोफाइल प्रोफ़ाइल मेरी मेरा कितना कितनी khet fasal zameen
@@ -38,14 +27,7 @@ Examples: 'हमरा यूरिया चाहीं' -> availability, '�
 
 
 def topic_words(text: str) -> list[str]:
-    return [word for word in re.findall(r"[a-z0-9_\u0900-\u0963\u0966-\u097f]+", text.lower())
-            if word in TOPICS]
-
-
-def style(text: str, words: list[str]) -> Style:
-    if BHOJPURI.intersection(words):
-        return "bhojpuri"
-    return "hindi" if re.search(r"[\u0900-\u097f]", text) else "hinglish"
+    return select_words(text, TOPICS)
 
 
 async def classify(provider: ChatProvider, words: list[str]) -> Intent:

@@ -15,8 +15,9 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from backend.agents.kisan_intent import (
-    ADVICE, NEAR, PRODUCTS, Intent, Style, classify, style, topic_words,
+    NEAR, Intent, classify, topic_words,
 )
+from backend.agents.language import ADVICE, Style, product_terms, style
 from backend.auth import Identity
 from backend.bookings import ACTIVE, history
 from backend.database import engine
@@ -105,11 +106,7 @@ def availability(state: State, runtime: Runtime[Context]) -> State:
                     "आपके इलाके का PIN क्या है?", "रउआ इलाका के PIN का बा?",
                     "Aapke area ka PIN kya hai?"))}
             pin = profile.details.pin_code
-    terms = {question.product.casefold()} if question.product else words
-    aliases = [alias for names in PRODUCTS.values() if set(names).intersection(terms)
-               for alias in names]
-    if question.product and not aliases:
-        aliases = list(terms)
+    aliases = product_terms(question.product, words)
     with Session(engine) as db:
         items = [item for item in shared_listings(db)
                  if (not pin or pin == item.pin_code)
