@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import Bookings from './Bookings.jsx'
 import Inventory from './Inventory.jsx'
+import Sales from './Sales.jsx'
 import Profile from './Profile.jsx'
 import { auth } from './auth.js'
 
@@ -45,13 +46,14 @@ export default function Account() {
           <h2 className="break-all text-2xl font-bold">नमस्ते, {user.username}!</h2>
           <p>Signed in as <strong>{user.role === 'kisan' ? 'Kisan' : 'Vyapari'}</strong></p>
           <nav className="flex rounded-full bg-stone-100 p-1 text-sm font-semibold">
-            {['My profile', user.role === 'kisan' ? 'Find fertilizer' : 'Inventory', 'Bookings'].map((label, i) =>
+            {['My profile', user.role === 'kisan' ? 'Find fertilizer' : 'Inventory', 'Bookings', ...(user.role === 'vyapari' ? ['Sales'] : [])].map((label, i) =>
               <button key={label} aria-pressed={tab === i} onClick={() => setTab(i)}
                 className="flex-1 rounded-full py-3 text-xs sm:text-sm aria-pressed:bg-white aria-pressed:shadow-sm">{label}</button>)}
           </nav>
           {tab === 0 && <Profile key={user.id} user={user} />}
           {tab === 1 && <Inventory key={user.id} user={user} onBooked={() => setTab(2)} />}
           {tab === 2 && <Bookings key={user.id} user={user} />}
+          {tab === 3 && user.role === 'vyapari' && <Sales key={user.id} user={user} />}
           <button className="cursor-pointer p-2 font-semibold underline underline-offset-4" disabled={busy} onClick={() => run('logout')}>Sign out</button>
         </div>
       ) : (

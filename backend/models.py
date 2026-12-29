@@ -154,3 +154,19 @@ class BookingEvent(Base):
     actor_id: Mapped[UUID] = mapped_column(ForeignKey("urvi.accounts.id"))
     status: Mapped[str] = mapped_column(String(12))
     saved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Sale(Base):
+    __tablename__ = "sales"
+    __table_args__ = (
+        CheckConstraint("bags > 0 AND price_inr > 0", name="positive_sale"),
+        UniqueConstraint("item_id", "stock_version", name="unique_sale_revision"),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    item_id: Mapped[UUID] = mapped_column(ForeignKey("urvi.stock_items.id"))
+    stock_version: Mapped[int]
+    booking_id: Mapped[UUID | None] = mapped_column(ForeignKey("urvi.bookings.id"), unique=True)
+    bags: Mapped[int]
+    price_inr: Mapped[Decimal] = mapped_column(Numeric(10, 2))
+    sold_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)

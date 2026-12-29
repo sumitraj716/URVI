@@ -12,9 +12,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.auth import Identity
-from backend.inventory import MAX_BAGS, Command, record
+from backend.inventory import MAX_BAGS, Command, Price, record
 from backend.models import Account, Booking, BookingEvent, RetailerProfile, Role, StockItem
 from backend.profiles import Text
+from backend.sales import collection_sale
 
 ACTIVE = ("pending", "accepted", "ready")
 
@@ -37,6 +38,7 @@ class Ready(Command):
 
 
 class Collect(Command):
+    price_inr: Price | None = None
     action: Literal["collect"]
     expected_status: Literal["ready"]
     code: str = Field(pattern=r"^[A-Za-z0-9]{12}$")
@@ -161,5 +163,7 @@ def transition(db: Session, user: Identity, booking_id: UUID,
         item.reserved -= order.bags
         item.bags += delta
         record(db, item, "release" if delta else "collect", delta, f"Booking {order.id}")
+        if isinstance(data, Collect):
+            collection_sale(db, item, order, data.price_inr)
     log_status(db, order, user)
     return receipt(order, item, user)

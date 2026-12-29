@@ -21,7 +21,7 @@ def action(name: str, status: str = "pending", **extra) -> dict:
     return dict(confirmed=True, action=name, expected_status=status) | extra
 
 
-class BookingTests(DatabaseCase):
+class BookingCase(DatabaseCase):
     async def asyncSetUp(self) -> None:
         await super().asyncSetUp()
         self.farmer = await self.client(Role.kisan)
@@ -53,6 +53,8 @@ class BookingTests(DatabaseCase):
         self.assertEqual(farmer["instructions"], "Gate 2")
         return farmer["pickup_code"]
 
+
+class BookingTests(BookingCase):
     async def test_pickup_and_audit(self) -> None:
         path = await self.book()
         stock = await self.stock()

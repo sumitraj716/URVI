@@ -96,7 +96,7 @@ export default function Bookings({ user }) {
       }, order.id)
       setOrders(orders.map(row => row.id === updated.id ? updated : row))
       setSelection(null)
-      setNotice('Booking ' + updated.status + '.')
+      setNotice(action === 'collect' ? 'Pickup confirmed and sale recorded.' : 'Booking ' + updated.status + '.')
     } catch (err) {
       if (err.cause === 'session') {
         setSelection(null)
@@ -118,7 +118,16 @@ export default function Bookings({ user }) {
     {busy && <p role="status">Updating…</p>}
     {selection ? <form className="space-y-4 rounded-2xl bg-stone-50 p-4" onSubmit={confirm}>
       <h3 className="font-bold">{labels[selection.action]} · #{selection.order.id.slice(0, 8)}</h3>
-      <Summary item={selection.order} bags={selection.order.bags} />
+      {selection.action === 'collect' && <>
+        <p>Confirming pickup records a sale at the price below.</p>
+        {selection.order.price_inr == null && <label className="block">Agreed price per bag (₹)
+          <input className={field} type="number" required min="0.01" max="99999999.99" step="0.01"
+            name="price_inr" onChange={({ target }) => setSelection({
+              ...selection, agreed: target.validity.valid ? target.value : null,
+            })} />
+        </label>}
+      </>}
+      <Summary item={{ ...selection.order, price_inr: selection.order.price_inr ?? selection.agreed }} bags={selection.order.bags} />
       {['cancel', 'reject'].includes(selection.action) && <p>The reserved bags will return to available stock.</p>}
       {selection.action === 'ready' && <label className="block">Pickup instructions for the farmer
         <input className={field} name="instructions" required maxLength={240} pattern=".*\S.*" />
