@@ -74,7 +74,7 @@ class ElevenLabs:
                 timeout=40, trust_env=False, follow_redirects=False,
             ) as client:
                 async with client.stream("POST", path, **kwargs) as response:
-                    if response.status_code in (401, 403, 429, 503):
+                    if response.status_code in (401, 402, 403, 408, 429) or response.is_server_error:
                         raise SpeechUnavailable()
                     media = response.headers.get("content-type", "").split(";")[0].lower()
                     if response.status_code != 200 or media != accept:

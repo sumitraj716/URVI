@@ -3,6 +3,7 @@ from uuid import uuid4
 
 from backend.models import Role
 from backend.speech import SpeechError, SpeechProvider, SpeechText, SpeechUnavailable
+from backend.speech_fallback import SpeechFallback
 from backend.speech_routes import _recent
 from backend.tests.db_case import DatabaseCase
 from backend.tests.test_speech import MP3, WAV
@@ -75,3 +76,23 @@ class SpeechRoutes(DatabaseCase):
         self.assertEqual((await client.post(STT)).status_code, 429)
         other = await self.client(Role.vyapari)
         self.assertEqual((await other.post(TTS, json={"text": "test"})).status_code, 200)
+
+    async def test_unavailable_primary_and_failed_backup(self):
+        local = AsyncMock()
+        local.synthesize.return_value = MP3
+        local.transcribe.return_value = SpeechText(text="दू बोरी")
+        self.provider.synthesize.side_effect = SpeechUnavailable()
+        self.provider.transcribe.side_effect = SpeechUnavailable()
+        self.factory.side_effect = lambda: SpeechFallback(self.provider, local)
+        client = await self.client(Role.kisan)
+        audio = await client.post(TTS, json={"text": "नमस्ते"})
+        transcript = await client.post(STT, content=WAV, headers={"content-type": "audio/wav"})
+        for response in (audio, transcript):
+            self.assertEqual(response.headers["x-urvi-speech-provider"], "local")
+            self.assertEqual(response.headers["cache-control"], "no-store")
+        self.assertEqual(audio.content, MP3)
+        self.assertEqual(transcript.json(), {"text": "दू बोरी"})
+        local.synthesize.side_effect = SpeechUnavailable("private")
+        failed = await client.post(TTS, json={"text": "hello"})
+        self.assertEqual(failed.status_code, 503)
+        self.assertNotIn("private", failed.text)

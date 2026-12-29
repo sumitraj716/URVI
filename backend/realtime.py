@@ -55,6 +55,9 @@ async def _listen(ws: ClientConnection, ended: asyncio.Event,
     while True:
         event = await _event(ws)
         kind = event.get("message_type")
+        if kind in ("auth_error", "quota_exceeded", "rate_limited", "queue_overflow",
+                    "resource_exhausted", "transcriber_error", "session_time_limit_exceeded"):
+            raise SpeechUnavailable()
         if kind == "warning":
             continue
         if kind not in ("partial_transcript", "committed_transcript"):

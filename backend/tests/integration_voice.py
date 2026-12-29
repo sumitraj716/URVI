@@ -1,7 +1,7 @@
 """Streaming API with real sessions, synthetic audio and no external calls."""
 
 import asyncio
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
 from fastapi.testclient import TestClient
@@ -11,6 +11,7 @@ from backend.auth_routes import COOKIE
 from backend.main import app
 from backend.models import Role
 from backend.speech import SpeechError, SpeechText
+from backend.speech_fallback import SpeechFallback
 from backend.speech_routes import _recent
 from backend.tests.db_case import DatabaseCase
 from backend.tests.test_speech import MP3
@@ -140,3 +141,27 @@ class VoiceTests(DatabaseCase):
             ws.receive_json()
             self.assertEqual(ws.receive()["code"], 1011)
         self.assertFalse(_active)
+
+    async def test_local_stream_events_and_account_limits(self):
+        local = AsyncMock()
+        local.synthesize.return_value = MP3
+        local.transcribe.return_value = SpeechText(text="दू बोरी")
+        self.factory.side_effect = lambda: SpeechFallback(None, local)
+        for role in Role:
+            client, start, _ = await self.signed(role)
+            with client.websocket_connect(URL) as ws:
+                ws.send_json(start)
+                self.assertEqual(ws.receive_json(), {"type": "ready"})
+                ws.send_bytes(PCM)
+                ws.send_text("end")
+                self.assertEqual(ws.receive_json(), {"type": "fallback", "provider": "local"})
+                self.assertEqual(ws.receive_json(), {"type": "final", "text": "दू बोरी"})
+                self.assertEqual(ws.receive()["code"], 1000)
+            with client.websocket_connect(URL) as ws:
+                ws.send_json(dict(start, type="synthesize", text="hello"))
+                self.assertEqual(ws.receive_json(), {"type": "ready"})
+                self.assertEqual(ws.receive_json(), {"type": "fallback", "provider": "local"})
+                self.assertEqual(ws.receive_bytes(), MP3)
+                self.assertEqual(ws.receive_json(), {"type": "done"})
+                self.assertEqual(ws.receive()["code"], 1000)
+        self.assertEqual(len(_recent), 4)

@@ -1,0 +1,11 @@
+# Optional isolated worker. Do not install into the FastAPI environment.
+av==19.1.0
+numpy==2.6.0
+platformdirs==4.16.0
+pywhispercpp==1.5.3
+tqdm==4.70.2
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.22
+requests==2.34.2
+urllib3==2.8.1

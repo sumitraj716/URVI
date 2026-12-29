@@ -16,11 +16,11 @@ from backend.auth import Identity, resolve_session
 from backend.auth_routes import COOKIE
 from backend.database import engine
 from backend.speech import SpeechError, SpeechProvider, SpeechText
+from backend.speech_fallback import MAX_PCM, is_local
 from backend.speech_routes import authorized_provider
 
 router = APIRouter()
 _active: set[UUID] = set()
-MAX_PCM = 30 * 16000 * 2
 
 
 class Listen(BaseModel):
@@ -83,13 +83,19 @@ async def convert(ws: WebSocket, provider: SpeechProvider, start: Speak | Listen
 
     if isinstance(start, Speak):
         async with aclosing(provider.stream_audio(SpeechText(text=start.text))) as chunks:
+            first = True
             async for chunk in chunks:
+                if first and is_local(provider):
+                    await ws.send_json({"type": "fallback", "provider": "local"})
+                first = False
                 await ws.send_bytes(chunk)
         await ws.send_json({"type": "done"})
     else:
         message = await provider.stream_text(frames(), partial)
         if await run_in_threadpool(identity, ws.cookies[COOKIE]) != user:
             raise InvalidStream()
+        if is_local(provider):
+            await ws.send_json({"type": "fallback", "provider": "local"})
         await ws.send_json({"type": "final", "text": message.text})
 
 

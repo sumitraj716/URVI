@@ -1,5 +1,5 @@
 // One interruptible speech operation. The caller owns capture and playback.
-export function openVoice({ accountId, text, onReady, onPartial, onAudio, onFinish, onError },
+export function openVoice({ accountId, text, onReady, onFallback, onPartial, onAudio, onFinish, onError },
   Socket = WebSocket) {
   const listening = text === undefined
   const socket = new Socket('/api/speech/stream')
@@ -55,6 +55,9 @@ export function openVoice({ accountId, text, onReady, onPartial, onAudio, onFini
     if (event?.type === 'ready' && stage === 'opening') {
       stage = 'ready'
       return onReady?.(controls)
+    }
+    if (event?.type === 'fallback' && event.provider === 'local' && stage !== 'opening') {
+      return onFallback?.('local')
     }
     if (listening && stage !== 'opening' && typeof event?.text === 'string') {
       if (event.type === 'partial') return onPartial?.(event.text)

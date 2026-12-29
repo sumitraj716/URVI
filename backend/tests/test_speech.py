@@ -83,3 +83,14 @@ class SpeechTests(unittest.IsolatedAsyncioTestCase):
                 await self.provider.synthesize(self.message)
             self.assertNotIn("private", str(caught.exception))
             self.assertEqual(len(self.requests), 1)
+
+    async def test_only_availability_failures_qualify_for_fallback(self):
+        for status in (401, 402, 403, 408, 429, 500, 502, 503, 504):
+            self.reply = httpx.Response(status)
+            with self.assertRaises(SpeechUnavailable):
+                await self.provider.synthesize(self.message)
+        for status in (302, 400, 413, 422):
+            self.reply = httpx.Response(status)
+            with self.assertRaises(SpeechError) as error:
+                await self.provider.synthesize(self.message)
+            self.assertNotIsInstance(error.exception, SpeechUnavailable)

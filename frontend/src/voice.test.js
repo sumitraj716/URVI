@@ -18,6 +18,7 @@ function setup(text) {
   const controls = openVoice({
     accountId: 'example', text,
     onPartial: value => events.push(['partial', value]),
+    onFallback: value => events.push(['fallback', value]),
     onAudio: value => events.push(['audio', value]),
     onFinish: value => events.push(['finished', value]),
     onError: () => events.push(['failed']),
@@ -76,5 +77,25 @@ test('early close, unexpected final and network backlog each fail once', () => {
     socket.onclose()
     socket.onerror()
     assert.deepEqual(events, [['failed']])
+  }
+})
+
+test('reports the local backup before audio or the replacement final transcript', () => {
+  for (const text of [undefined, 'hello']) {
+    const { socket, controls, events } = setup(text)
+    socket.event('ready')
+    if (!text) {
+      controls.send(new ArrayBuffer(3200))
+      controls.end()
+    }
+    socket.onmessage({ data: JSON.stringify({ type: 'fallback', provider: 'local' }) })
+    if (text) {
+      socket.onmessage({ data: new ArrayBuffer(1000) })
+      socket.event('done')
+    } else {
+      socket.event('final', 'दू बोरी')
+    }
+    assert.deepEqual(events[0], ['fallback', 'local'])
+    assert.equal(events.at(-1)[0], 'finished')
   }
 })

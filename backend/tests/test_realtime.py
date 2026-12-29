@@ -116,3 +116,18 @@ class RealtimeTests(IsolatedAsyncioTestCase):
     async def test_no_redirect(self) -> None:
         exc = OSError()
         self.assertIs(DirectConnection("wss://example.invalid").process_redirect(exc), exc)
+
+    async def test_realtime_quota_is_an_availability_error(self) -> None:
+        from backend.speech import SpeechUnavailable
+
+        async def frames():
+            yield b"first"
+            await asyncio.Event().wait()
+
+        with patch("backend.realtime.DirectConnection") as connect:
+            ws = connect.return_value.__aenter__.return_value
+            ws.recv = AsyncMock(side_effect=['{"message_type":"session_started"}',
+                                             '{"message_type":"quota_exceeded"}'])
+            async with asyncio.timeout(2):
+                with self.assertRaises(SpeechUnavailable):
+                    await self.provider.stream_text(frames(), AsyncMock())

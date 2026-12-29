@@ -14,7 +14,8 @@ from backend.agents.vyapari_intent import topic_words
 from backend.auth import Identity
 from backend.models import Role
 from backend.sales import Period
-from backend.speech import SpeechError, SpeechText, get_speech_provider
+from backend.speech import SpeechError, SpeechText
+from backend.speech_fallback import configured_speech, is_local
 
 
 @dataclass(frozen=True)
@@ -59,13 +60,15 @@ def differences(case: Example, text: str) -> list[str]:
 
 
 async def evaluate(live: bool) -> int:
-    provider = get_speech_provider() if live else None
     failed = 0
     for case in CASES:
         text = case.phrase
-        if provider:
-            audio = await provider.synthesize(SpeechText(text=text))
-            text = (await provider.transcribe(audio, "audio/mpeg")).text
+        if live:
+            speaker, listener = configured_speech(), configured_speech()
+            audio = await speaker.synthesize(SpeechText(text=text))
+            text = (await listener.transcribe(audio, "audio/mpeg")).text
+            if is_local(speaker) or is_local(listener):
+                print("Local conversion used", flush=True)
         issues = differences(case, text)
         failed += bool(issues)
         print(case.role, case.style, ", ".join(issues) or "pass", flush=True)
@@ -75,7 +78,7 @@ async def evaluate(live: bool) -> int:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--live", action="store_true", help="Use six speech round trips (uses credits)")
+    parser.add_argument("--live", action="store_true", help="Use six speech round trips (hosted calls use credits)")
     try:
         raise SystemExit(asyncio.run(evaluate(parser.parse_args().live)))
     except SpeechError:

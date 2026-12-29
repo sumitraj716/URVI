@@ -11,8 +11,9 @@ from backend.auth_routes import guard_write
 from backend.booking_routes import Actor
 from backend.models import Role
 from backend.speech import (
-    FORMATS, MAX_AUDIO, SpeechProvider, SpeechText, get_speech_provider, matches_audio,
+    FORMATS, MAX_AUDIO, SpeechProvider, SpeechText, matches_audio,
 )
+from backend.speech_fallback import configured_speech as get_speech_provider, is_local
 
 router = APIRouter(prefix="/api/speech", tags=["Speech"], dependencies=[Depends(guard_write)])
 _recent: deque[tuple[float, UUID]] = deque()
@@ -39,13 +40,15 @@ BINARY = {"schema": {"type": "string", "format": "binary"}}
 @router.post("/synthesize", response_class=Response,
              responses={200: {"content": {"audio/mpeg": BINARY}}})
 async def synthesize(message: SpeechText, provider: Provider) -> Response:
-    return Response(await provider.synthesize(message), media_type="audio/mpeg")
+    audio = await provider.synthesize(message)
+    headers = {"X-URVI-Speech-Provider": "local"} if is_local(provider) else {}
+    return Response(audio, media_type="audio/mpeg", headers=headers)
 
 
 @router.post("/transcribe", openapi_extra={"requestBody": {
     "required": True, "content": {media: BINARY for media in FORMATS},
 }})
-async def transcribe(request: Request, provider: Provider) -> SpeechText:
+async def transcribe(request: Request, response: Response, provider: Provider) -> SpeechText:
     media = request.headers.get("content-type", "").split(";")[0].strip().lower()
     if media not in FORMATS:
         raise HTTPException(415, "Expected WAV, WebM or MP3")
@@ -56,4 +59,7 @@ async def transcribe(request: Request, provider: Provider) -> SpeechText:
         audio.extend(chunk)
     if not matches_audio(audio, media):
         raise HTTPException(422, "Invalid audio container")
-    return await provider.transcribe(bytes(audio), media)
+    result = await provider.transcribe(bytes(audio), media)
+    if is_local(provider):
+        response.headers["X-URVI-Speech-Provider"] = "local"
+    return result
