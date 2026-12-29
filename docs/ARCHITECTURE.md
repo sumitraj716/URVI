@@ -33,7 +33,7 @@ Use current_identity or require_role from backend/auth_routes.py on future endpo
 
 ## Planned
 
-Upcoming work adds conversation state, confirmations and speech adapters. All writes must pass through validated, authorized backend services.
+Upcoming work adds voice interaction and speech adapters. All writes must pass through validated, authorized backend services.
 
 ## Phase 2, step 1 — Private profiles
 
@@ -132,3 +132,21 @@ Both existing agent routes now use the provider protocol's tool_call method. The
 Groq requests require tool selection and disable parallel calls. The adapter checks the tool_calls finish reason and decodes JSON arguments. Ollama must report completion with stop and provide an argument object. Both adapters check the assistant role, reject duplicate JSON keys, require a single call and check the advertised function name. The execution node handles role and argument validation separately. Invalid responses produce a generic 503. Client request validation and 401, 403 and 422 behavior remain unchanged.
 
 The [tool catalog](AGENT_DESIGN.md#phase-3-step-4--validated-tools) describes permissions and local bindings. No new database objects, endpoint paths or public write permissions are introduced.
+
+## Phase 3, step 5 — Conversation endpoints
+
+POST /api/kisan/agent/turn and POST /api/vyapari/agent/turn use the same role, account and origin guards as the existing agent routes. The original /agent endpoints remain stateless and read-only. A turn accepts an optional turn_id, message and structured fields. A decision requires only turn_id and decision (confirm or discard). Extra fields are forbidden. The session digest never enters LangGraph.
+
+| Stage | Client behavior |
+| --- | --- |
+| answer | Read the nested agent answer. Continue with the new turn_id for a related question. |
+| clarify | Select a candidate or supply missing details with the new turn_id. |
+| review | Display the exact draft.review. Request a separate confirm or discard decision. |
+| completed | Show the committed outcome and refresh the relevant business view. |
+| discarded | End the conversation without a business change. |
+
+The LangGraph workflow merges validated fields into short-lived memory. It routes reads to the existing role graph and drafts to deterministic backend previews. Database connections close before provider inference. Saving rechecks the active login, role and latest turn after locking the session. Each accepted follow-up rotates the UUID. A successful start without a turn ID replaces that login's current continuation.
+
+Decisions bypass inference. The service locks the login and continuation, verifies expiry and permissions, then uses the existing transactional services. Review consumption and business effects commit together. A rejected business operation rolls back to a savepoint and consumes the stale review. A database failure rolls back the entire transaction. After an uncertain result check business history before retrying.
+
+Missing or expired login returns 401. Role, account and origin violations return 403. Inaccessible selections return 404. Reused, expired or outdated turns and business conflicts return 409. Invalid inputs return 422. Provider and database errors return generic 503 responses.

@@ -1,6 +1,15 @@
 # Progress
 
-## Current milestone — Phase 3, step 4 verified
+## Current milestone — Phase 3 complete, step 5 verified
+
+[Implementation 2ec2bf2](https://github.com/sumitraj716/URVI/commit/2ec2bf2fb692741f000f6365237548f5e5c06b74) adds session-bound multi-turn conversations with clarifications, expiring reviews, explicit confirmation, discard and replay protection for both roles.
+
+- Added backend/agents/actions.py, backend/agents/conversation.py, backend/conversation_routes.py, backend/migrations/versions/0007_conversation_state.py, backend/tests/test_conversation.py and backend/tests/integration_conversation.py. Updated backend/main.py, backend/models.py, scripts/test_migrations.sh, README, architecture, agent design, database schema, decisions, roadmap, progress and evidence.
+- Passed 32 backend unit/API, 61 PostgreSQL integration and 32 frontend tests. Dependency check, migration round trip, schema comparison, readiness, API routes, proxy checks and production build passed. Local revision is 0007. Live Groq checks ran through both HTTP routes and local Ollama checks through the conversation service. Removed all temporary fixtures.
+- Fixed unpriced review reload and Hindi booking noun detection. No known blocking failures. One active continuation per login, limited phrase recognition, up to ten target choices. Use structured details for precise requests. Pickup stays in Bookings. No chat UI or voice support yet.
+- No new packages. Uses PostgreSQL, LangGraph and the existing providers for read tools. Next start Phase 4, step 1, BHASHINI integration subject to service access and testing.
+
+## Phase 3, step 4 verified
 
 [Implementation fafe143](https://github.com/sumitraj716/URVI/commit/fafe143c0ba13fcfa2b9bd7bba3e1d47ea4d82a0) adds native function selection, strict argument schemas and authorized LangChain tool execution for both LangGraph agents.
 

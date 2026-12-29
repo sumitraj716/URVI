@@ -2,7 +2,7 @@
 
 Phase 3 uses LangGraph for orchestration. Both graphs use role-specific validated tools. Kisan handles farmer discovery and bookings. Vyapari handles the authenticated retailer’s inventory, orders and sales. The backend enforces permissions and requires explicit confirmation for consequential writes. Models never execute SQL.
 
-The backend provides interchangeable Groq and Ollama text adapters. Phase 4 covers speech, regional-language evaluation and fallback. Both roles share URVI’s warm female identity. See PROJECT_CONTEXT.md for detailed requirements. Both role-specific graphs support single-turn reads.
+The backend provides interchangeable Groq and Ollama text adapters. Phase 4 covers speech, regional-language evaluation and fallback. Both roles share URVI’s warm female identity. See PROJECT_CONTEXT.md for detailed requirements. Both role-specific graphs support single-turn reads and are available inside the conversation workflow.
 
 ## Identity boundary established in Phase 1
 
@@ -34,7 +34,7 @@ async def greeting(provider: ChatProvider) -> ChatResponse:
 
 The caller constructs trusted system messages and validated user and assistant turns. Limit requests to 1–32 messages of up to 16,000 characters each, temperature 0–1 and 1–4096 output tokens. Minimize context before sending it. The adapter does not redact arbitrary input. Keep the shared female persona and role-specific permissions in the agent layer.
 
-Responses contain provider, configured model, content and finish_reason. Treat length as incomplete and all text as untrusted. Never execute it or use it as a business record. Tool requests use the separate tool_call method. Conversation persistence and confirmation handling remain later steps.
+Responses contain provider, configured model, content and finish_reason. Treat length as incomplete and all text as untrusted. Never execute it or use it as a business record. Tool requests use the separate tool_call method. The conversation workflow handles persistence and explicit confirmation independently of the provider.
 
 ## Phase 3, step 2 — Kisan graph
 
@@ -65,7 +65,7 @@ The retailer graph checks Role.vyapari at entry and keeps identity and filters i
 
 Explicit filters take precedence. Both agents recognize the product aliases listed above. Unrecognized products in free text may leave the report unfiltered. Use product to narrow by name. The retailer graph recognizes selected date expressions and requests clarification for common unsupported periods. A status filter applies only to bookings. Counts and totals include matches beyond the five-row preview.
 
-Requests to change records can only lead to read-only summaries or guidance. Confirmation stays in the existing forms. Keep pickup codes in the signed-in booking UI.
+The original single-question endpoint provides summaries and guidance. Use a dashboard form or the conversation workflow for confirmed changes. Keep pickup codes in the signed-in booking UI.
 
 ## Phase 3, step 4 — Validated tools
 
@@ -85,3 +85,20 @@ The backend defines all eight functions in backend/agents/tools.py. Only the aut
 The proposal node calls the selected provider once for recognized topics. Local help can bypass inference. The execution node independently checks the session role's registry and graph handler map. It validates strict Pydantic arguments before invoking a LangChain StructuredTool bound to the current request. The tool receives no model-selected identity, SQL, confirmation, price, quantity or private filter. Explicit filters and local parsing retain their existing precedence.
 
 Booking and cancellation modes provide guidance. No tool writes to the database. The backend renders service results directly and sends no second prompt containing private records. A structurally valid selection can still be semantically wrong. Users can verify results in the signed-in screens.
+
+## Phase 3, step 5 — Conversation actions
+
+The model-facing tools stay read-only. A separate LangGraph workflow recognizes limited command phrases or accepts an explicit action. It retains the previous topic, product and applicable filters. Kisan reads can reuse a PIN and retailer reports can reuse a period or booking status. Use a new conversation to clear filters or change tasks.
+
+| Role | Action | Details reviewed |
+| --- | --- | --- |
+| Kisan | book | Shared pack, shop, bags, listing version, price and total if listed |
+| Kisan | cancel | Own active booking and expected status |
+| Vyapari | accept, reject | Own shop's pending booking and expected status |
+| Vyapari | ready | Accepted booking and pickup instructions |
+| Vyapari | receive, remove | Active pack, version, bags, reason and resulting available stock |
+| Vyapari | sale | Active pack, version, bags, agreed price per bag, total and resulting available stock |
+
+Use target_id for a pack or booking. A product with one eligible match can resolve automatically. Otherwise select from up to ten candidates or narrow the search. Missing fields are named in draft.missing. Use positive whole bags, reason for adjustments, instructions for readiness and price_inr for an unpriced walk-in. A listed price is the default walk-in price. A farmer booking preserves the listing price, including an unpriced listing.
+
+Only a separate decision carrying the latest review ID may authorize a write. Reject edits during review. Discard and start again to change reviewed details. The model has no decision tool. Status, ownership, active role and stock revision are rechecked by the business services. Ready responses omit the pickup code. Collection and its linked sale still require the signed-in pickup screen.

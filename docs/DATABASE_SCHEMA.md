@@ -60,3 +60,10 @@ Writes lock the account row before checking profile version so concurrent first 
 - urvi.sales stores a UUID primary key, item_id referencing stock_items, stock_version after the change, positive integer bags, positive numeric(10,2) price_inr per bag and indexed timezone-aware sold_at with a database default.
 - Unique (item_id, stock_version) permits one sale per inventory revision. Nullable unique booking_id references bookings for collections. Walk-ins leave it null. The immutable pack supplies owner, name and weight. Foreign keys restrict deletion of referenced records.
 - An unpriced booking receives its agreed price at pickup. Totals are derived. No earlier collections are backfilled. Downgrading to 0005 drops all sales without reversing stock changes or pickups. Use a disposable database for rollback tests.
+
+## Revision 0007 — Conversation state
+
+- urvi.conversations uses session_digest as the primary key and a cascading foreign key to login_sessions.token_digest. The login identifies the account. Role is checked on use. Logout and session deletion remove the continuation.
+- A unique UUID turn_id rotates after each nonterminal turn. Indexed expires_at is timezone-aware. Inactive continuations expire after 15 minutes and reviews after five. Expired rows are rejected on access and pruned during subsequent saves. Physical deletion may occur later than expiry.
+- JSONB state stores a validated topic, language, filters, action details and optional reviewed snapshot. Reasons and instructions may contain user-entered information. No raw chat transcript, model response, login cookie or pickup code is required. Restrict database access.
+- Downgrading to 0006 drops continuations and pending reviews. Committed business records are unaffected.

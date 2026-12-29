@@ -3,7 +3,7 @@
 
 URVI is a planned voice-first agricultural assistant for farmers and fertilizer retailers in Bihar, India. The Kisan and Vyapari agents will help people discover fertilizer, manage stock and handle bookings in everyday Hindi, Bhojpuri and Hinglish.
 
-**Phase 3, step 4** — The Kisan and Vyapari APIs use LangGraph and validated, read-only tools with Groq or Ollama. Chat and voice interfaces are pending. Farmers can book shared fertilizer. Retailers can manage inventory, pickups, walk-in sales and sales reports. URVI has no official government integration.
+**Phase 3 complete** — The Kisan and Vyapari APIs support multi-turn conversations and explicitly confirmed actions. LangGraph runs with Groq or Ollama for tool-based reads. Chat and voice interfaces are pending. Farmers can book shared fertilizer. Retailers can manage inventory, pickups, walk-in sales and sales reports. URVI has no official government integration.
 
 ## Run locally
 
@@ -125,7 +125,7 @@ Run `.venv/bin/python -W error -m unittest backend.tests.test_tools` for offline
 
 Try `{"message":"मेरी फसल क्या है?"}` or `{"message":"meri booking ka status kya hai"}` for account-specific reads. The response includes a reply and up to five listings or bookings. For nearby searches, supply a PIN or use a phrase such as “पास में डीएपी कहाँ मिलेगा” with a saved profile. Matching uses the same PIN. Results depend on current shop sharing.
 
-Each question stands alone. Include the complete question again when adding details. Review and confirm requests in **Find fertilizer** or **Bookings**. The agent cannot place or cancel orders. Keep private identifiers, passwords and pickup codes out of messages.
+This single-question endpoint is read-only. Use the conversation endpoint below for booking or cancellation. Keep private identifiers, passwords and pickup codes out of messages.
 
 ## Try the Vyapari Agent
 
@@ -142,7 +142,25 @@ Try one JSON body at a time. The results depend on your own shop records.
 
 Inventory is a current snapshot. Bookings default to all creation dates and sales default to today. Use today, 7d, 30d or all for the reporting period. Counts cover all matches. Up to five packs or booking summaries appear in the response. Use the explicit filters for precise results.
 
-Each question is independent. Review and confirm changes in **Inventory**, **Bookings** or **Sales**. Always confirm booked pickups in **Bookings** to avoid duplicate entries.
+This single-question endpoint is read-only. Use the conversation endpoint below or the relevant dashboard form to review changes. Always confirm booked pickups in **Bookings** to avoid duplicate entries.
+
+## Try a conversation and confirmation
+
+Apply `.venv/bin/alembic upgrade head` and start the API with the updated code. In [API docs](http://127.0.0.1:8000/docs), use **Conversation** with the same signed-in browser, X-URVI-Account and X-URVI-Request headers described above. Use test accounts and simulated stock. Confirmation changes real records in the connected database.
+
+| Role | POST endpoint | Example first request |
+| --- | --- | --- |
+| Kisan | /api/kisan/agent/turn | `{"message":"DAP book karo","pin_code":"800001"}` |
+| Vyapari | /api/vyapari/agent/turn | `{"action":"receive","product":"DAP","bags":3}` |
+
+1. Choose a product and PIN matching your test data. For an ambiguous selection, copy a matching ID from draft.choices. Submit `{"turn_id":"<latest UUID>","target_id":"<selected UUID>"}`.
+2. When stage is clarify, provide the fields in draft.missing. For example, a farmer can send `{"turn_id":"<latest UUID>","message":"दू बोरी"}`. A retailer can send `{"turn_id":"<latest UUID>","reason":"Simulated delivery"}`.
+3. When stage is review, check the full draft.review, including pack, shop or booking reference, quantity, price, total and stock effect where applicable. To stop, send `{"turn_id":"<latest UUID>","decision":"discard"}`.
+4. Only when ready to apply the exact review, send `{"turn_id":"<latest UUID>","decision":"confirm"}`. Verify the completed outcome in the relevant dashboard tab. After a connection error, check the dashboard before starting another action.
+
+For follow-up questions, ask `{"message":"Urea sales"}` as a retailer, then send `{"turn_id":"<latest UUID>","period":"7d"}`. Each successful nonterminal turn returns a new ID. Use the most recent ID from the same login. Omitting it starts a new conversation and replaces the previous one on success. Other tabs sharing the login share this one conversation.
+
+Follow-ups expire after 15 minutes of inactivity and reviews after five minutes, or earlier on session expiry or logout. A stale or expired review requires a fresh request. Plain agreement in chat cannot confirm. Keep pickup codes in **Bookings**. See [conversation actions](docs/AGENT_DESIGN.md#phase-3-step-5--conversation-actions) for all supported fields.
 
 ## Verify
 
@@ -158,7 +176,7 @@ npm test
 npm run build
 ```
 
-With both development servers running, run `node check-proxy.js` from frontend/ to verify accepted and rejected origins. The migration script also runs the PostgreSQL authentication, profile, inventory, booking, sales and both agent test suites against its disposable database.
+With both development servers running, run `node check-proxy.js` from frontend/ to verify accepted and rejected origins. The migration script also runs the PostgreSQL authentication, profile, inventory, booking, sales, agent and conversation test suites against its disposable database.
 
 Use `npm run preview` in frontend/ to test the built files locally with FastAPI running. Static hosting requires a separate reverse proxy for /api.
 

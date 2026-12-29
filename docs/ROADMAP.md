@@ -16,7 +16,7 @@
 - [x] Kisan Agent
 - [x] Vyapari Agent
 - [x] Validated tool calling
-- [ ] Conversation state and confirmations
+- [x] Conversation state and confirmations
 
 ## Phase 4 — Voice intelligence
 - [ ] BHASHINI integration

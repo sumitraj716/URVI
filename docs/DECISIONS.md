@@ -91,3 +91,11 @@ Open work includes larger report pagination, broader language and time-range eva
 - Preserve local filters, authorization and response rendering. Keep all agent tools read-only while conversation state and confirmations are pending. Do not retry malformed calls or forward business results to a provider.
 
 Proposed for step 5 are expiring, user-bound pending actions and replay protection. These are not implemented in step 4.
+
+## Adopted in Phase 3, step 5
+
+- Add opt-in turn routes to preserve existing single-question clients. Keep one continuation per login and use PostgreSQL for durable structured state across workers and restarts. No transcript or separate checkpoint service is needed.
+- Use 15-minute idle and five-minute review windows as development defaults. Rotate the turn ID on every successful follow-up. Require a separate structured decision for the reviewed snapshot. Natural language and model output cannot approve changes.
+- Keep authorization and transaction boundaries in the backend. Serialize decisions per session, then use existing service locks and version checks. Consume stale reviews on business conflicts. Keep pickup verification in Bookings.
+
+Open proposals include multiple conversations per login, configurable timeouts, dedicated expiry cleanup and voice-specific confirmation UX.
