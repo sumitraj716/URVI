@@ -13,7 +13,7 @@
 
 ## Phase 3 — Agentic AI
 - [x] LLM provider abstraction
-- [ ] Kisan Agent
+- [x] Kisan Agent
 - [ ] Vyapari Agent
 - [ ] Validated tool calling
 - [ ] Conversation state and confirmations

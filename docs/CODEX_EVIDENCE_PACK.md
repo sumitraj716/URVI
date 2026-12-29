@@ -76,3 +76,11 @@ For each milestone record phase, task, development model, changes, commit refere
 - Groq was tested using simulated HTTP responses. No Groq key was configured, so hosted inference remains unverified. The CLI reported configuration for missing Groq settings and unavailable for a stopped Ollama server.
 - Passed 15 backend unit/API tests, 36 PostgreSQL integration tests and 32 frontend tests. Seven new tests cover selection, validation, request formats, Unicode, authentication isolation, response parsing and failures. Migration round trip, schema comparison, dependencies, readiness, proxy and production build passed.
 - Reproduce with the provider and verification commands in README. Connectivity checks do not evaluate language quality, agent behavior or tool accuracy.
+
+## Phase 3, step 2 — Kisan Agent
+
+- OpenAI Codex (GPT-6) built the [read-only LangGraph workflow and authenticated API](https://github.com/sumitraj716/URVI/commit/22143c9a09b6b00606398be5bd7deb0bdd852346). See README for local reproduction.
+- Passed 18 backend unit/API tests, 43 disposable PostgreSQL integration tests and 32 frontend tests. Verified dependencies, migration round trip, schema consistency, readiness, endpoint registration, proxy origin checks and production build.
+- The integration suite used simulated model replies with real graph routing and database sessions. It checked account isolation under concurrent requests, role enforcement, PIN filtering, private stock exclusion, pickup privacy, malformed output, provider failure and unchanged reservations.
+- Live application models were Groq openai/gpt-oss-20b and Ollama qwen2.5:3b. Each classified five synthetic intent examples correctly across availability, order status, farm profile, booking and cancellation. This small smoke test does not establish general language accuracy.
+- A separate live Hindi profile question passed through the local frontend proxy, FastAPI, LangGraph and Groq. The agent guided a temporary farmer with no profile to set one up. The account was removed. No production deployment, conversational writes or voice evaluation were performed.

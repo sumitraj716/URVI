@@ -66,3 +66,12 @@ Open proposals include paginated reports and auditable reversal entries. Neither
 - Keep the live probe opt-in with a fixed greeting. Do not expose a generic model endpoint or couple business service availability to inference.
 
 Open decisions include the hosted model choice, evaluation criteria and fallback policy. LangGraph orchestration starts with the role-specific agents.
+
+## Adopted in Phase 3, step 2
+
+- Add and pin LangGraph and its dependencies for the required conditional workflow. Keep the existing provider interface and business services. Disable graph tracing and avoid persisted conversation state in this step.
+- Limit provider input to known topic words and output to six labels. Compose factual replies locally. This reduces disclosure and limits unsupported claims at the cost of vocabulary coverage.
+- Use the existing farmer projections and same-PIN matching. Keep pickup secrets and confirmed actions in the existing UI. Booking and cancellation requests only guide the farmer to those screens.
+- The local project uses Groq GPT-OSS 20B as primary and Ollama Qwen2.5 3B as a manual alternative. The unconfigured repository still defaults to Ollama.
+
+Open work includes broader multilingual evaluation, provider quota controls, conversational confirmation and automatic fallback.

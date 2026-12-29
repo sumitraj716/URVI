@@ -1,8 +1,8 @@
 # Agent design requirements
 
-Phase 3 will introduce LangGraph orchestration with role-specific validated tools. Kisan handles farmer discovery and bookings. Vyapari handles the authenticated retailer’s inventory, orders and sales. The backend enforces permissions and requires explicit confirmation for consequential writes. Models never execute SQL.
+Phase 3 uses LangGraph for orchestration. General validated tool calling follows the two role-specific graphs. Kisan handles farmer discovery and bookings. Vyapari handles the authenticated retailer’s inventory, orders and sales. The backend enforces permissions and requires explicit confirmation for consequential writes. Models never execute SQL.
 
-The backend provides interchangeable Groq and Ollama text adapters. Phase 4 covers speech, regional-language evaluation and fallback. Both roles share URVI’s warm female identity. See PROJECT_CONTEXT.md for detailed requirements. No agents are implemented yet.
+The backend provides interchangeable Groq and Ollama text adapters. Phase 4 covers speech, regional-language evaluation and fallback. Both roles share URVI’s warm female identity. See PROJECT_CONTEXT.md for detailed requirements. The Kisan graph supports single-turn reads. The Vyapari graph is pending.
 
 ## Identity boundary established in Phase 1
 
@@ -35,3 +35,18 @@ async def greeting(provider: ChatProvider) -> ChatResponse:
 The caller constructs trusted system messages and validated user and assistant turns. Limit requests to 1–32 messages of up to 16,000 characters each, temperature 0–1 and 1–4096 output tokens. Minimize context before sending it. The adapter does not redact arbitrary input. Keep the shared female persona and role-specific permissions in the agent layer.
 
 Responses contain provider, configured model, content and finish_reason. Treat length as incomplete and all text as untrusted. Never execute it or use it as a business record. Structured tool calls, conversation persistence and confirmation handling remain later steps.
+
+## Phase 3, step 2 — Kisan graph
+
+The compiled StateGraph classifies one turn and conditionally routes to a read-only node. Invocation context holds the backend identity, question and response style. There is no checkpointer. Tracing is disabled during invocation. The classifier receives a fixed instruction and recognized topic words only. Numeric PINs, account IDs, product filters and database results stay local. The backend accepts only a complete, exact intent label.
+
+| Intent | Node behavior |
+| --- | --- |
+| profile | Show crop, village, district and optional acreage or prompt for profile setup. |
+| availability, book | Match farmer-visible stock, returning the first five packs. For a booking request, guide the farmer to review a pack in Find fertilizer. |
+| bookings, cancel | Show owned booking summaries. Cancellation lists only active requests and directs the farmer to Bookings. Codes and pickup instructions remain in the signed-in booking view. |
+| help | Explain supported actions. Recognized dosage questions receive a referral to a qualified agricultural expert. |
+
+Explicit product and PIN filters take precedence. Recognized product names include Urea, DAP, NPK, potash, MOP and SSP. Use the product field for other names. Without a recognized product or explicit filter, the search covers all shared packs. Nearby means a supplied PIN or the farmer's profile PIN. Ask for the missing PIN if necessary.
+
+The backend composes concise Hindi, Bhojpuri or Hinglish replies from the selected records and language cues. A message with no known words stays local. Advice detection and language choice are heuristic. No agricultural knowledge base is connected. Natural-language instructions carry no authority to change data.

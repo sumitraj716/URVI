@@ -33,7 +33,7 @@ Use current_identity or require_role from backend/auth_routes.py on future endpo
 
 ## Planned
 
-Upcoming work adds LangGraph orchestration and speech adapters. All writes must pass through validated, authorized backend services.
+Upcoming work adds the Vyapari graph, validated tool calling and speech adapters. All writes must pass through validated, authorized backend services.
 
 ## Phase 2, step 1 — Private profiles
 
@@ -108,3 +108,11 @@ The backend/llm package exposes get_provider(), ChatProvider, ChatRequest, Messa
 | groq | GROQ_MODEL and GROQ_API_KEY required | [Groq chat completions](https://console.groq.com/docs/api-reference) on api.groq.com over HTTPS |
 
 URVI_LLM_PROVIDER selects one destination. Each call uses an asynchronous HTTPX client with environment proxies and redirects disabled. Only the Groq adapter attaches a bearer credential. URVI_LLM_TIMEOUT_SECONDS bounds the request. ProviderError distinguishes configuration, authentication, rate_limit, rejected, timeout, unavailable and invalid_response. Errors omit upstream bodies. No automatic retries or cross-provider forwarding occur.
+
+## Phase 3, step 2 — Kisan Agent HTTP contract
+
+POST /api/kisan/agent requires the Kisan session, matching X-URVI-Account, X-URVI-Request set to 1 and a matching origin when supplied. The request accepts message (1–500 characters), optional product (1–80 characters) and optional six-digit pin_code. Unknown fields are rejected. Account, role, provider and confirmation flags cannot be supplied in the body.
+
+A successful response contains intent, reply, listings and bookings. Lists are limited to five records each. The graph reads through existing services using synchronous worker nodes after asynchronous intent classification. No database session is held while awaiting inference. Reads use the current user's profile and booking history or the farmer-visible availability projection. Responses use the existing no-store middleware. There is no new table, migration or model-facing database interface.
+
+Missing sessions return 401. Disallowed roles, mismatched accounts and failed request guards return 403. Invalid input returns 422. Provider errors, malformed model output and database failures return 503 without forwarding upstream content.

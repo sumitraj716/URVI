@@ -1,6 +1,15 @@
 # Progress
 
-## Current milestone — Phase 3, step 1 verified
+## Current milestone — Phase 3, step 2 verified
+
+[Implementation 22143c9](https://github.com/sumitraj716/URVI/commit/22143c9a09b6b00606398be5bd7deb0bdd852346) introduces the authenticated read-only Kisan Agent. Farmers can ask about their farm, shared pack availability by product and PIN, booking status and the next steps for booking or cancellation.
+
+- Added backend/agents/{__init__,kisan,kisan_intent}.py, backend/kisan_routes.py and backend/tests/{test_kisan,integration_kisan}.py. Updated backend/main.py, backend/requirements.txt, scripts/test_migrations.sh, README, architecture, agent design, roadmap, decisions, progress and evidence.
+- Passed 18 backend unit/API, 43 PostgreSQL integration and 32 frontend tests. Dependency check, migration round trip, schema drift, API readiness, route registration, proxy checks and Vite build passed. Database remains at 0006. Tested both providers live and the complete Groq request path through the local proxy using a temporary account, then removed it.
+- Added LangGraph 1.3.6 and its dependencies. Inference requires the configured Groq service or a local Ollama model. No known blocking failures. Language coverage is limited to recognized topic words. PIN matching has no distance ranking. No persistent turns, conversational writes, agronomic recommendations or chat UI yet.
+- Next implement Phase 3, step 3, the Vyapari Agent with separate retailer permissions. Keep generalized tool calling and conversational confirmations in their scheduled steps.
+
+## Phase 3, step 1 verified
 
 [Implementation 26e4e2d](https://github.com/sumitraj716/URVI/commit/26e4e2d4904736e79052246e3b0ee23857da2387) adds a shared asynchronous text contract, Groq and Ollama adapters, server-side configuration, safe errors and an opt-in live check.
 

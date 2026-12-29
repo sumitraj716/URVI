@@ -3,7 +3,7 @@
 
 URVI is a planned voice-first agricultural assistant for farmers and fertilizer retailers in Bihar, India. The Kisan and Vyapari agents will help people discover fertilizer, manage stock and handle bookings in everyday Hindi, Bhojpuri and Hinglish.
 
-**Phase 3, step 1** — The backend supports Groq and Ollama text generation. Agent and chat interfaces are pending. Farmers can book shared fertilizer. Retailers can manage inventory, pickups, walk-in sales and sales reports. URVI has no official government integration.
+**Phase 3, step 2** — The read-only Kisan Agent API runs on LangGraph with Groq or Ollama. Chat and voice interfaces are pending. Farmers can book shared fertilizer. Retailers can manage inventory, pickups, walk-in sales and sales reports. URVI has no official government integration.
 
 ## Run locally
 
@@ -85,7 +85,7 @@ Reports start with sales recorded from migration 0006 onward. URVI does not proc
 
 ## Check an LLM provider
 
-The existing app and offline tests run without a model or key. Run the optional checks below from the repository root. Settings come from the backend process environment. URVI does not load .env automatically. Never put secrets in frontend variables, Git or chat.
+The business APIs and automated tests run without a model or key. Kisan intent classification requires a running provider. Run the optional checks below from the repository root. Settings come from the backend process environment. URVI does not load .env automatically. Never put secrets in frontend variables, Git or chat.
 
 ### Local Ollama
 
@@ -105,6 +105,20 @@ URVI_LLM_PROVIDER=groq .venv/bin/python -m backend.llm
 
 A successful check prints the provider and finish reason without showing the generated text. A nonzero exit signals a failure. For configuration errors check the provider, model, Groq key if applicable, and timeout. For unavailable or timeout errors check connectivity and model readiness. The default timeout is 60 seconds. Set `URVI_LLM_TIMEOUT_SECONDS` above zero and up to 300 for slower loads. Run `.venv/bin/python -m unittest backend.tests.test_llm` for offline adapter tests.
 
+## Try the Kisan Agent
+
+1. Install the updated backend requirements and choose a provider as described above. When using a trusted, shell-compatible local .env, run `set -a; source ./.env; set +a` in the backend terminal before starting Uvicorn. Keep the frontend terminal separate. With the default Ollama configuration, start the local model server.
+2. Sign into [URVI](http://127.0.0.1:5173/) as a Kisan. In the same browser open [the local identity endpoint](http://127.0.0.1:8000/api/auth/me) and copy your account ID.
+3. In [API docs](http://127.0.0.1:8000/docs), open **POST /api/kisan/agent** and choose **Try it out**. Use your ID for X-URVI-Account and 1 for X-URVI-Request. The browser sends the existing session cookie. Try this request with a test PIN.
+
+```json
+{"message":"हमरा खाद चाहीं।","product":"DAP","pin_code":"800001"}
+```
+
+Try `{"message":"मेरी फसल क्या है?"}` or `{"message":"meri booking ka status kya hai"}` for account-specific reads. The response includes a reply and up to five listings or bookings. For nearby searches, supply a PIN or use a phrase such as “पास में डीएपी कहाँ मिलेगा” with a saved profile. Matching uses the same PIN. Results depend on current shop sharing.
+
+Each question stands alone. Include the complete question again when adding details. Review and confirm requests in **Find fertilizer** or **Bookings**. The agent cannot place or cancel orders. Keep private identifiers, passwords and pickup codes out of messages.
+
 ## Verify
 
 From the repository root with the local cluster running and migrated, run the following checks.
@@ -119,7 +133,7 @@ npm test
 npm run build
 ```
 
-With both development servers running, run `node check-proxy.js` from frontend/ to verify accepted and rejected origins. The migration script also runs the PostgreSQL authentication, profile, inventory, booking and sales tests against its disposable database.
+With both development servers running, run `node check-proxy.js` from frontend/ to verify accepted and rejected origins. The migration script also runs the PostgreSQL authentication, profile, inventory, booking, sales and Kisan Agent tests against its disposable database.
 
 Use `npm run preview` in frontend/ to test the built files locally with FastAPI running. Static hosting requires a separate reverse proxy for /api.
 
