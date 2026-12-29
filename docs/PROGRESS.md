@@ -1,6 +1,15 @@
 # Progress
 
-## Current milestone — Phase 3, step 2 verified
+## Current milestone — Phase 3, step 3 verified
+
+[Implementation 73dac5e](https://github.com/sumitraj716/URVI/commit/73dac5e06b21dd3b90000f051ca35f206a6e6b85) adds the authenticated Vyapari graph for inventory, low-stock alerts, booking summaries and gross sales.
+
+- Added backend/agents/{language,vyapari,vyapari_intent}.py, backend/vyapari_routes.py and backend/tests/{test_vyapari,integration_vyapari}.py. Updated backend/agents/{kisan,kisan_intent}.py, backend/{inventory,inventory_routes,main,sales}.py, scripts/test_migrations.sh, README, architecture, agent design, decisions, progress, roadmap and evidence.
+- Passed 21 backend unit/API, 50 disposable PostgreSQL integration and 32 frontend tests. Dependency, migration round trip, schema, API readiness, both agent routes, proxy checks and production build passed. Live Groq and Ollama classifications and a live Groq low-stock request passed. Removed the temporary shop and its stock.
+- No new dependencies or migration. Existing LangGraph, PostgreSQL, Groq or local Ollama setup applies. Database remains at 0006. No blocking failures observed. Language and time parsing are limited. The graph reads full shop result sets before limiting previews. No agent writes, persistent turns or automatic provider fallback.
+- Next implement Phase 3, step 4, validated tool calling with separate permissions for each role. Keep consequential actions behind explicit confirmation.
+
+## Phase 3, step 2 verified
 
 [Implementation 22143c9](https://github.com/sumitraj716/URVI/commit/22143c9a09b6b00606398be5bd7deb0bdd852346) introduces the authenticated read-only Kisan Agent. Farmers can ask about their farm, shared pack availability by product and PIN, booking status and the next steps for booking or cancellation.
 

@@ -33,7 +33,7 @@ Use current_identity or require_role from backend/auth_routes.py on future endpo
 
 ## Planned
 
-Upcoming work adds the Vyapari graph, validated tool calling and speech adapters. All writes must pass through validated, authorized backend services.
+Upcoming work adds validated tool calling, conversational confirmations and speech adapters. All writes must pass through validated, authorized backend services.
 
 ## Phase 2, step 1 — Private profiles
 
@@ -116,3 +116,11 @@ POST /api/kisan/agent requires the Kisan session, matching X-URVI-Account, X-URV
 A successful response contains intent, reply, listings and bookings. Lists are limited to five records each. The graph reads through existing services using synchronous worker nodes after asynchronous intent classification. No database session is held while awaiting inference. Reads use the current user's profile and booking history or the farmer-visible availability projection. Responses use the existing no-store middleware. There is no new table, migration or model-facing database interface.
 
 Missing sessions return 401. Disallowed roles, mismatched accounts and failed request guards return 403. Invalid input returns 422. Provider errors, malformed model output and database failures return 503 without forwarding upstream content.
+
+## Phase 3, step 3 — Vyapari Agent HTTP contract
+
+POST /api/vyapari/agent uses the existing inventory Owner dependency, which checks the active retailer session and matching X-URVI-Account. The request guard requires X-URVI-Request set to 1 and validates Origin when present. Missing authentication returns 401, denied access returns 403, invalid fields return 422 and provider or database failure returns 503. Responses use no-store.
+
+ShopQuestion requires message (1–500 characters). Optional fields are product (1–80 characters), period (today, 7d, 30d or all) and booking status (pending, accepted, ready, collected, rejected or cancelled). Extra fields are rejected. ShopAnswer includes intent, reply, count, inventory and bookings plus applicable period, status, bags, reserved and total_inr fields.
+
+The graph invokes shop_inventory, history or sales_summary after classification. The dashboard and agent share stock projections and the backend computes all report totals. Booking creation and sales use the same India calendar boundaries. The graph creates no new persistent state.

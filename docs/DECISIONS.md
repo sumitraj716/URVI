@@ -75,3 +75,11 @@ Open decisions include the hosted model choice, evaluation criteria and fallback
 - The local project uses Groq GPT-OSS 20B as primary and Ollama Qwen2.5 3B as a manual alternative. The unconfigured repository still defaults to Ollama.
 
 Open work includes broader multilingual evaluation, provider quota controls, conversational confirmation and automatic fallback.
+
+## Adopted in Phase 3, step 3
+
+- Separate the retailer graph from the farmer graph. Share only language helpers and authorized business services. Keep all shop identifiers under backend control.
+- Extract the inventory query for reuse and share India calendar boundaries with sales reporting. Use booking creation dates and current status for order queries. Present current stock and exclude archived packs.
+- Keep the agent read-only until validated tools and confirmation state are implemented. Limit previews to five rows while retaining full totals.
+
+Open work includes larger report pagination, broader language and time-range evaluation and provider quota controls.

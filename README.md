@@ -3,7 +3,7 @@
 
 URVI is a planned voice-first agricultural assistant for farmers and fertilizer retailers in Bihar, India. The Kisan and Vyapari agents will help people discover fertilizer, manage stock and handle bookings in everyday Hindi, Bhojpuri and Hinglish.
 
-**Phase 3, step 2** — The read-only Kisan Agent API runs on LangGraph with Groq or Ollama. Chat and voice interfaces are pending. Farmers can book shared fertilizer. Retailers can manage inventory, pickups, walk-in sales and sales reports. URVI has no official government integration.
+**Phase 3, step 3** — The read-only Kisan and Vyapari agent APIs run on LangGraph with Groq or Ollama. Chat and voice interfaces are pending. Farmers can book shared fertilizer. Retailers can manage inventory, pickups, walk-in sales and sales reports. URVI has no official government integration.
 
 ## Run locally
 
@@ -85,7 +85,7 @@ Reports start with sales recorded from migration 0006 onward. URVI does not proc
 
 ## Check an LLM provider
 
-The business APIs and automated tests run without a model or key. Kisan intent classification requires a running provider. Run the optional checks below from the repository root. Settings come from the backend process environment. URVI does not load .env automatically. Never put secrets in frontend variables, Git or chat.
+The business APIs and automated tests run without a model or key. Agent intent classification requires a running provider. Run the optional checks below from the repository root. Settings come from the backend process environment. URVI does not load .env automatically. Never put secrets in frontend variables, Git or chat.
 
 ### Local Ollama
 
@@ -119,6 +119,23 @@ Try `{"message":"मेरी फसल क्या है?"}` or `{"message":"
 
 Each question stands alone. Include the complete question again when adding details. Review and confirm requests in **Find fertilizer** or **Bookings**. The agent cannot place or cancel orders. Keep private identifiers, passwords and pickup codes out of messages.
 
+## Try the Vyapari Agent
+
+Use the provider setup above and sign into [URVI](http://127.0.0.1:5173/) with an operator-created Vyapari account. Copy your account ID from [the identity endpoint](http://127.0.0.1:8000/api/auth/me). In [API docs](http://127.0.0.1:8000/docs), choose **POST /api/vyapari/agent** and **Try it out**. Enter your ID for X-URVI-Account and 1 for X-URVI-Request.
+
+Try one JSON body at a time. The results depend on your own shop records.
+
+| Question | Request body |
+| --- | --- |
+| Available and reserved DAP | `{"message":"हमार DAP स्टॉक कितना बा?"}` |
+| Low-stock alerts | `{"message":"low stock alerts"}` |
+| Pending bookings created today | `{"message":"आज कितनी बुकिंग आई?","status":"pending","period":"today"}` |
+| Gross sales for one product | `{"message":"kitni bikri hui","product":"Urea","period":"7d"}` |
+
+Inventory is a current snapshot. Bookings default to all creation dates and sales default to today. Use today, 7d, 30d or all for the reporting period. Counts cover all matches. Up to five packs or booking summaries appear in the response. Use the explicit filters for precise results.
+
+Each question is independent. Review and confirm changes in **Inventory**, **Bookings** or **Sales**. Always confirm booked pickups in **Bookings** to avoid duplicate entries.
+
 ## Verify
 
 From the repository root with the local cluster running and migrated, run the following checks.
@@ -133,7 +150,7 @@ npm test
 npm run build
 ```
 
-With both development servers running, run `node check-proxy.js` from frontend/ to verify accepted and rejected origins. The migration script also runs the PostgreSQL authentication, profile, inventory, booking, sales and Kisan Agent tests against its disposable database.
+With both development servers running, run `node check-proxy.js` from frontend/ to verify accepted and rejected origins. The migration script also runs the PostgreSQL authentication, profile, inventory, booking, sales and both agent test suites against its disposable database.
 
 Use `npm run preview` in frontend/ to test the built files locally with FastAPI running. Static hosting requires a separate reverse proxy for /api.
 

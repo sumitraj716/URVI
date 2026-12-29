@@ -84,3 +84,11 @@ For each milestone record phase, task, development model, changes, commit refere
 - The integration suite used simulated model replies with real graph routing and database sessions. It checked account isolation under concurrent requests, role enforcement, PIN filtering, private stock exclusion, pickup privacy, malformed output, provider failure and unchanged reservations.
 - Live application models were Groq openai/gpt-oss-20b and Ollama qwen2.5:3b. Each classified five synthetic intent examples correctly across availability, order status, farm profile, booking and cancellation. This small smoke test does not establish general language accuracy.
 - A separate live Hindi profile question passed through the local frontend proxy, FastAPI, LangGraph and Groq. The agent guided a temporary farmer with no profile to set one up. The account was removed. No production deployment, conversational writes or voice evaluation were performed.
+
+## Phase 3, step 3 — Vyapari Agent
+
+- OpenAI Codex (GPT-6) implemented the [retailer graph, shared reporting logic and authorization tests](https://github.com/sumitraj716/URVI/commit/73dac5e06b21dd3b90000f051ca35f206a6e6b85). Reproduce through the README and API docs.
+- Passed 21 backend unit/API tests, 50 PostgreSQL integration tests and 32 frontend tests. Verified dependency consistency, migration round trip, schema drift, readiness, route registration, proxy origins and Vite production build.
+- The integration suite used simulated provider responses with real graph execution. Checks covered concurrent retailer isolation, farmer denial, private and archived stock, alert thresholds, reservations, date and product filters, preview limits, pickup privacy, malformed output and unchanged business records.
+- Live classifiers used Groq openai/gpt-oss-20b and Ollama qwen2.5:3b. One initial local stock classification failed strict output validation. After clarifying the inventory example, both models returned the expected labels on five synthetic questions each. This small sample provides no general accuracy guarantee.
+- A temporary local shop with two bags and a threshold of three returned one low-stock alert through the frontend proxy, API, Groq and LangGraph. Removed the temporary account and stock. No live customer records, production deployment, voice or conversational writes were involved in that check.
