@@ -58,3 +58,11 @@ Business schemas, retailer verification, recovery, voice configuration and relea
 - Use INR gross amounts and India calendar days including today. Keep earlier collections outside the ledger because historical transaction details cannot be verified. Sales do not establish payment status.
 
 Open proposals include paginated reports and auditable reversal entries. Neither is implemented.
+
+## Adopted in Phase 3, step 1
+
+- Use a small asynchronous protocol and existing HTTPX and Pydantic packages to keep agent code independent of vendor SDKs. Groq uses its own account and endpoint. No OpenAI credentials are required.
+- Keep Groq as the planned hosted provider. Default development to local Ollama so missing configuration cannot silently send prompts to a hosted service. Require explicit Groq model selection because account availability varies. Use a local model with cloud features disabled for offline work.
+- Keep the live probe opt-in with a fixed greeting. Do not expose a generic model endpoint or couple business service availability to inference.
+
+Open decisions include the hosted model choice, evaluation criteria and fallback policy. LangGraph orchestration starts with the role-specific agents.

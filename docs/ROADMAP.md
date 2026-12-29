@@ -12,7 +12,7 @@
 - [x] Sales management
 
 ## Phase 3 — Agentic AI
-- [ ] LLM provider abstraction
+- [x] LLM provider abstraction
 - [ ] Kisan Agent
 - [ ] Vyapari Agent
 - [ ] Validated tool calling

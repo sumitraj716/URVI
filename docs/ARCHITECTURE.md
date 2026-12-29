@@ -33,7 +33,7 @@ Use current_identity or require_role from backend/auth_routes.py on future endpo
 
 ## Planned
 
-Later phases add business services, LangGraph orchestration and speech adapters. All writes must pass through validated, authorized backend services.
+Upcoming work adds LangGraph orchestration and speech adapters. All writes must pass through validated, authorized backend services.
 
 ## Phase 2, step 1 — Private profiles
 
@@ -97,3 +97,14 @@ Both endpoints require the authenticated Vyapari and matching account header. Wr
 The service locks the shop account and owned item. Missing or unrelated stock returns 404. Archived, stale or insufficient stock returns 409. Invalid quantities, prices or confirmation return 422. The available balance, stock event and receipt commit together. A walk-in price leaves the listing unchanged.
 
 Booking collection calls the sales service inside the existing transaction. The booked price is fixed. A missing agreed price on an unpriced booking returns 422 and rolls back the transition. Each receipt includes the pack, quantity, unit price, calculated total, timestamp and optional booking reference. Reports exclude pickup codes and personal profiles. The server sums decimal amounts for the authenticated shop using calendar days in Asia/Kolkata.
+
+## Phase 3, step 1 — Text providers
+
+The backend/llm package exposes get_provider(), ChatProvider, ChatRequest, Message, ChatResponse and ProviderError. Configuration is read on demand. No model loads or network calls occur on API startup, health checks or existing business requests. No new endpoint or database object is required.
+
+| Selection | Configuration | Adapter |
+| --- | --- | --- |
+| ollama (default) | OLLAMA_MODEL defaults to qwen2.5:3b | [Ollama chat](https://docs.ollama.com/api/chat) on 127.0.0.1 port 11434 |
+| groq | GROQ_MODEL and GROQ_API_KEY required | [Groq chat completions](https://console.groq.com/docs/api-reference) on api.groq.com over HTTPS |
+
+URVI_LLM_PROVIDER selects one destination. Each call uses an asynchronous HTTPX client with environment proxies and redirects disabled. Only the Groq adapter attaches a bearer credential. URVI_LLM_TIMEOUT_SECONDS bounds the request. ProviderError distinguishes configuration, authentication, rate_limit, rejected, timeout, unavailable and invalid_response. Errors omit upstream bodies. No automatic retries or cross-provider forwarding occur.

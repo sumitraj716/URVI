@@ -1,6 +1,15 @@
 # Progress
 
-## Current milestone — Phase 2 complete, step 4 verified
+## Current milestone — Phase 3, step 1 verified
+
+[Implementation 26e4e2d](https://github.com/sumitraj716/URVI/commit/26e4e2d4904736e79052246e3b0ee23857da2387) adds a shared asynchronous text contract, Groq and Ollama adapters, server-side configuration, safe errors and an opt-in live check.
+
+- Changed .env.example, backend/llm/{__init__,__main__,types,providers}.py, backend/tests/test_llm.py, README and docs for architecture, agent design, roadmap, decisions, progress and evidence. Database revision remains 0006.
+- Passed 15 backend unit/API tests including seven provider tests, 36 PostgreSQL integration tests and 32 frontend tests. Dependency checks, migrations, schema comparison, readiness, proxy checks and Vite build passed.
+- Live local Qwen2.5 3B returned assistant text. Groq passed offline contract tests only. No credentials were configured for live Groq verification. Existing HTTPX and Pydantic suffice. Live checks require either a running local Ollama model or internet access and Groq credentials with an enabled model.
+- No known blocking defects. Text only, no automatic failover or user-facing chat. Next implement the Kisan Agent using LangGraph with authenticated farmer scope. Verify live Groq when configured.
+
+## Phase 2 complete, step 4 verified
 
 [Implementation 44adfe1](https://github.com/sumitraj716/URVI/commit/44adfe1584a29aa0c50e35a1ab436ed2325093ab) adds confirmed walk-in sales, automatic pickup sales and private Vyapari reports.
 

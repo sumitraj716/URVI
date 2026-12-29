@@ -69,3 +69,10 @@ For each milestone record phase, task, development model, changes, commit refere
 - Tests covered role and shop isolation, required confirmation, duplicate submissions, concurrent sales against reserved stock, price snapshots, failed collection rollback, agreed prices and IST date boundaries.
 - The local browser test used five simulated bags. Reviewing and confirming two at ₹100.25 produced one ₹200.50 entry and left three available with zero reserved. Removed the temporary account and records. See README for reproduction.
 - Verification was local. No payments, refunds, historical backfill or production deployment were tested or added.
+
+## Phase 3, step 1 — LLM provider abstraction
+
+- OpenAI Codex (GPT-6) implemented [the text provider interface and adapters](https://github.com/sumitraj716/URVI/commit/26e4e2d4904736e79052246e3b0ee23857da2387). Application inference used Ollama 0.40.19 with qwen2.5:3b for a fixed greeting. It returned assistant text with finish reason stop. The temporary server was stopped after the check.
+- Groq was tested using simulated HTTP responses. No Groq key was configured, so hosted inference remains unverified. The CLI reported configuration for missing Groq settings and unavailable for a stopped Ollama server.
+- Passed 15 backend unit/API tests, 36 PostgreSQL integration tests and 32 frontend tests. Seven new tests cover selection, validation, request formats, Unicode, authentication isolation, response parsing and failures. Migration round trip, schema comparison, dependencies, readiness, proxy and production build passed.
+- Reproduce with the provider and verification commands in README. Connectivity checks do not evaluate language quality, agent behavior or tool accuracy.

@@ -3,7 +3,7 @@
 
 URVI is a planned voice-first agricultural assistant for farmers and fertilizer retailers in Bihar, India. The Kisan and Vyapari agents will help people discover fertilizer, manage stock and handle bookings in everyday Hindi, Bhojpuri and Hinglish.
 
-**Phase 2 complete** — Farmers can book shared fertilizer. Retailers can manage inventory, pickups, walk-in sales and sales reports. URVI has no official government integration.
+**Phase 3, step 1** — The backend supports Groq and Ollama text generation. Agent and chat interfaces are pending. Farmers can book shared fertilizer. Retailers can manage inventory, pickups, walk-in sales and sales reports. URVI has no official government integration.
 
 ## Run locally
 
@@ -82,6 +82,28 @@ Only one active booking per farmer and pack is allowed. Farmers can cancel pendi
 4. Select today, the last 7 or 30 calendar days including today (India time), or all time. Compare gross sales, bags and transactions with the individual entries. Use **Refresh** to see new activity.
 
 Reports start with sales recorded from migration 0006 onward. URVI does not process payments, returns or refunds. Confirmed sales cannot be edited in the app.
+
+## Check an LLM provider
+
+The existing app and offline tests run without a model or key. Run the optional checks below from the repository root. Settings come from the backend process environment. URVI does not load .env automatically. Never put secrets in frontend variables, Git or chat.
+
+### Local Ollama
+
+Start Ollama with `OLLAMA_NO_CLOUD=1 ollama serve` in a separate terminal if it is stopped. Check `ollama list` for the installed model. If needed, `ollama pull qwen2.5:3b` downloads model files. Use a locally installed text model.
+
+```sh
+URVI_LLM_PROVIDER=ollama OLLAMA_MODEL=qwen2.5:3b .venv/bin/python -m backend.llm
+```
+
+### Hosted Groq
+
+Choose a chat model enabled for your account from [Groq models](https://console.groq.com/docs/models). Export `GROQ_MODEL` and `GROQ_API_KEY` through your shell or secret manager. The following command sends one fixed greeting prompt to Groq and may consume provider quota.
+
+```sh
+URVI_LLM_PROVIDER=groq .venv/bin/python -m backend.llm
+```
+
+A successful check prints the provider and finish reason without showing the generated text. A nonzero exit signals a failure. For configuration errors check the provider, model, Groq key if applicable, and timeout. For unavailable or timeout errors check connectivity and model readiness. The default timeout is 60 seconds. Set `URVI_LLM_TIMEOUT_SECONDS` above zero and up to 300 for slower loads. Run `.venv/bin/python -m unittest backend.tests.test_llm` for offline adapter tests.
 
 ## Verify
 

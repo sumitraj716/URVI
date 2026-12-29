@@ -2,7 +2,7 @@
 
 Phase 3 will introduce LangGraph orchestration with role-specific validated tools. Kisan handles farmer discovery and bookings. Vyapari handles the authenticated retailer’s inventory, orders and sales. The backend enforces permissions and requires explicit confirmation for consequential writes. Models never execute SQL.
 
-Plan for interchangeable Groq and Ollama providers. Phase 4 covers speech, regional-language evaluation and fallback. Both roles share URVI’s warm female identity. See PROJECT_CONTEXT.md for detailed requirements. No agents are implemented yet.
+The backend provides interchangeable Groq and Ollama text adapters. Phase 4 covers speech, regional-language evaluation and fallback. Both roles share URVI’s warm female identity. See PROJECT_CONTEXT.md for detailed requirements. No agents are implemented yet.
 
 ## Identity boundary established in Phase 1
 
@@ -19,3 +19,19 @@ Use the authenticated participant and the booking service. Present the pack, sho
 ## Sales boundary for future agents
 
 Only a Vyapari may request the signed-in shop's sales report or record a walk-in. Show the pack, quantity, price, total and remaining stock before requesting explicit confirmation. Pass the reviewed version and re-confirm after a conflict. Check history after an uncertain result. Use the booking flow for pickups to prevent duplicate sales. Never infer payments from gross totals or send pickup codes to a model.
+
+## Phase 3, step 1 — Calling a provider
+
+Future LangGraph nodes can receive a ChatProvider through dependency injection. The following example illustrates the shared interface.
+
+```python
+from backend.llm import ChatProvider, ChatRequest, ChatResponse, Message
+
+async def greeting(provider: ChatProvider) -> ChatResponse:
+    request = ChatRequest(messages=(Message(role="user", content="नमस्ते"),))
+    return await provider.chat(request)
+```
+
+The caller constructs trusted system messages and validated user and assistant turns. Limit requests to 1–32 messages of up to 16,000 characters each, temperature 0–1 and 1–4096 output tokens. Minimize context before sending it. The adapter does not redact arbitrary input. Keep the shared female persona and role-specific permissions in the agent layer.
+
+Responses contain provider, configured model, content and finish_reason. Treat length as incomplete and all text as untrusted. Never execute it or use it as a business record. Structured tool calls, conversation persistence and confirmation handling remain later steps.
