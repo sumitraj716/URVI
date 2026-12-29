@@ -32,6 +32,16 @@ class ConversationTests(BookingCase):
         self.assertEqual(response.headers["cache-control"], "no-store")
         return response.json()
 
+    async def test_spoken_booking_variants_only_preview(self) -> None:
+        for message, count in [("डी ए पी की दो बोरियाँ बुक कर दीजिए।", 2),
+                               ("हमरा खातिर दू बोरी डीएपी बुक कर दीं।", 2),
+                               ("DAP ki teen bori book kar do.", 3)]:
+            review = await self.turn(self.farmer, message=message, target_id=self.request["item_id"])
+            self.assertEqual(review["stage"], "review")
+            self.assertEqual(review["draft"]["review"]["bags"], count)
+            self.assertEqual((await self.stock())["reserved"], 0)
+            await self.turn(self.farmer, turn_id=review["turn_id"], decision="discard")
+
     async def test_farmer_clarification_review_and_cancel(self) -> None:
         start = await self.turn(self.farmer, message="DAP book karo", target_id=self.request["item_id"])
         self.assertEqual(start["stage"], "clarify")

@@ -19,7 +19,7 @@ from backend.agents import kisan, kisan_intent, vyapari, vyapari_intent
 from backend.agents.actions import (
     STOCK, Action, Fields, Outcome, Preview, Review, apply_review, authorize, preview,
 )
-from backend.agents.language import PRODUCTS, Style, style
+from backend.agents.language import PRODUCTS, Style, bag_counts, style
 from backend.auth import Identity
 from backend.database import engine
 from backend.inventory import MAX_BAGS
@@ -194,17 +194,20 @@ def details(state: Memory, turn: Turn, user: Identity) -> None:
             (key for key, terms in vyapari_intent.STATUSES.items() if terms.intersection(words)),
             state.status,
         )
-    if (farmer and not fields.action and state.topic in ("availability", "book")
-            and (turn.bags or re.fullmatch(r"(?:[0-9]+|एक|दो|दू|तीन)\s*(?:bags?|बोरी)[।.!]?", text.lower()))):
+    follow_up = farmer and not fields.action and state.topic in ("availability", "book")
+    if follow_up and turn.bags:
         fields.action = "book"
-    if fields.action in STOCK and turn.bags is None:
-        amounts = re.findall(r"(?<![\w.])(-?[0-9]+|एक|दो|दू|तीन)\s*(?:bags?\b|बोरी)", text.lower())
+    if (follow_up or fields.action in STOCK) and turn.bags is None:
+        try:
+            amounts = bag_counts(text, follow_up=follow_up)
+        except ValueError:
+            raise HTTPException(422, "Specify one bag count") from None
         if len(amounts) > 1:
             raise HTTPException(422, "Specify one bag count")
-        if amounts or re.fullmatch(r"[0-9]{1,5}", text):
-            raw = amounts[0] if amounts else text
-            number = {"एक": 1, "दो": 2, "दू": 2, "तीन": 3}.get(raw, raw)
-            fields.bags = int(number)
+        if amounts:
+            if follow_up:
+                fields.action = "book"
+            fields.bags = amounts[0]
     if fields.bags is not None and not 1 <= fields.bags <= MAX_BAGS:
         raise HTTPException(422, "Invalid bag count")
     if fields.action is None and any((fields.bags, fields.target_id, fields.price_inr,
@@ -238,7 +241,11 @@ def prepare(user: Identity, state: Memory) -> Response:
             parts.append(review.instructions or review.reason)
         return Response(stage="review", reply=" · ".join(parts) + ". " + prompt, draft=draft)
     if not draft.choices:
-        text = "कोई योग्य रिकॉर्ड नहीं मिला। दूसरी खोज करें।"
+        text = {
+            "hindi": "मुझे ऐसा कोई रिकॉर्ड नहीं मिला। कुछ और ढूँढूँ?",
+            "bhojpuri": "अइसन कवनो रिकॉर्ड ना मिलल। कुछ अउरी खोजीं?",
+            "hinglish": "Mujhe aisa koi record nahi mila. Kuch aur dhoondhun?",
+        }[state.language]
     else:
         prompts = {
             "target_id": "Which pack or booking? Choose its ID.",

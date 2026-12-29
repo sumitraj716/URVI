@@ -24,7 +24,7 @@ booking bookings order orders requests status pickup collection history new
 sales sale sold revenue gross walk counter bikri bika kitna kitni kitne aaj
 add remove receive update change accept reject mark collect record confirm
 आज आजु कितना कितनी कितने कुल दुकान स्टॉक खाद बोरी पैकेट बचा बाकी दाम उपलब्ध कम खत्म कमी
-बुकिंग ऑर्डर पिकअप स्थिति नई नया आया आई बिक्री बिका बिकी बेचा बेची सेल हिसाब
+बुकिंग ऑर्डर पिकअप स्थिति नई नया आया आई बिक्री बिका बिकी बेचा बेची सेल सेल्स हिसाब
 जोड़ो घटाओ बढ़ाओ बेचो मंजूर करो करें दिखाओ बताओ हफ्ते दिन महीना
 """.split()) | ADVICE | BHOJPURI | set().union(*STATUSES.values()) | {
     alias for names in PRODUCTS.values() for alias in names
