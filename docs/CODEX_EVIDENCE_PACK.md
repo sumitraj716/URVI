@@ -143,3 +143,7 @@ For each milestone record phase, task, development model, changes, commit refere
 - Passed 59 backend unit/API, 75 PostgreSQL integration and 44 frontend tests, dependency and migration checks, schema comparison at 0007, proxy checks, readiness and Vite production build. Verified the compiled output contains the PCM worklet.
 - Isolated headless Chrome with Playwright Core under ignored .local used a synthetic microphone and the local Lekha and Whisper small worker. Verified mobile layout at 360 × 740 and desktop at 1280 × 950, capture, editable fallback text, help playback and cancellation, permission denial with typed input, navigation and logout. Browser playback was muted. No hardware recording or listening assessment.
 - A temporary shared DAP listing reached clarification and a two-bag review for ₹2601.00. Verified no order before confirmation, discarded a review, then confirmed a fresh booking and cancellation and checked both database-backed statuses. Test databases were removed. No hosted speech usage, LLM routing or production rollout in this check.
+
+## Phase 5, step 1 — Playback correction
+
+OpenAI Codex (GPT-6) [enabled automatic playback](https://github.com/sumitraj716/URVI/commit/a811ad5db7b625bcb15cb582185c5fc17f979e70). All 47 frontend tests and the production build passed. In the in-app browser, Hear URVI and a typed नमस्ते reached playback. The automatic reply returned to idle without a second click. No microphone or business operation was used. Physical sound output could not be measured.

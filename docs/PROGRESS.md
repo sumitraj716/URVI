@@ -1,6 +1,12 @@
 # Progress
 
-## Current milestone — Phase 5, step 1 verified
+## Current milestone — Phase 5, step 1 playback fix
+
+[Implementation a811ad5](https://github.com/sumitraj716/URVI/commit/a811ad5db7b625bcb15cb582185c5fc17f979e70) enables automatic playback for eligible replies, a mute option and a Hindi greeting check. Updated frontend/src/FarmerVoice.jsx, farmerAudio.js, farmerAudio.test.js, README, decisions, progress and evidence.
+- All 47 frontend tests and production build passed. Verified the greeting and automatic playback after sending नमस्ते in the running in-app browser. System audio capture was unavailable, so physical speaker output remains unverified.
+- No new dependencies. Existing speech service limits and local recognition errors still apply. Next roadmap item remains Phase 5, step 2, the retailer dashboard.
+
+## Phase 5, step 1 verified
 
 [Implementation e114f45](https://github.com/sumitraj716/URVI/commit/e114f451d7afac352c13b84cd6a5d6bc1924d2c6) adds [Ask URVI](../README.md#ask-urvi-as-a-farmer) as the Kisan landing screen with manual microphone capture, editable text, optional playback, fallback notices, pack and booking choices and explicit reviews.
 

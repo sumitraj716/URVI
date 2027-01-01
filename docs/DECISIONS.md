@@ -130,3 +130,7 @@ An explicit speaker preference for reply style and script remains a proposal pen
 - Open Ask URVI first for Kisan accounts. Preserve existing role permissions, backend turn decisions and the Vyapari landing screen.
 - Use a browser AudioWorklet and the existing socket. Buffer the short MP3 before playback for simple, interruptible decoding without a new dependency. Progressive browser playback remains an option for later latency work.
 - Keep only the current exchange in component memory. Require an editable final transcript, a separate send action and explicit review buttons. Restrict reply playback to non-private topics because synthesis may send text to a hosted provider.
+
+## Phase 5, step 1 — Spoken replies
+
+Enable automatic speech by default for eligible Kisan responses after an explicit send gesture. Prepare Web Audio on that gesture so waiting for the backend does not lose browser activation. Keep a session-view toggle, manual replay and a microphone-free greeting check. Preserve the existing privacy exclusions and separate transcript review.
