@@ -142,3 +142,7 @@ At the user's request, a detected pause now ends capture and submits the final t
 ## Confirmed — Kisan voice follow-ups
 
 The microphone tap starts a conversation by default when Auto-send voice and Speak replies are enabled. Listen after replies can be disabled for the previous single-question behavior. Wait for playback completion before opening a new microphone stream, reuse the unlocked context and send the latest turn ID. End conversation stops audio even while waiting for a reply. Keep the existing silence timeout, privacy exclusions, explicit transaction decisions and provider limits.
+
+## Confirmed — Keep private answer text out of speech while continuing follow-ups
+
+For profile, booking and cancellation lookup answers, synthesize only a fixed screen prompt. The browser can then resume hands-free capture. Never interpolate private answer text. Transaction review and outcome screens remain silent. Standalone requests to speak route to local Kisan help before topic inheritance.

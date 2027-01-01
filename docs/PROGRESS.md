@@ -1,6 +1,13 @@
 # Progress
 
-## Current milestone — Phase 5, step 1 voice follow-ups
+## Current milestone — Phase 5, step 1 silent follow-up fix
+
+[8d43d4e](https://github.com/sumitraj716/URVI/commit/8d43d4e90b7c550d37c061070e5440769d21b651) changes backend/agents/conversation.py, kisan.py, kisan_intent.py, backend/tests/test_kisan.py, frontend/src/kisan.js and kisan.test.js. Updated README, agent design, decisions, progress and evidence.
+- The running app showed a profile response to a speech request. Standalone speech requests now bypass inherited topics. Private lookup answers play a fixed cue and allow follow-ups.
+- Passed 61 backend tests, 53 frontend tests and production build. Two consecutive typed turns reached playback in the running browser. Simulated hands-free testing verified the cue and microphone restart. No physical mic or speaker verification.
+- No new dependencies. Speech service limits, recognition errors and vocabulary coverage remain constraints. Next verify hands-free operation on device. Roadmap continues with Phase 5, step 2.
+
+## Phase 5, step 1 voice follow-ups
 
 [6509bbb](https://github.com/sumitraj716/URVI/commit/6509bbb0bcd12dad3e22ab89f7986d3825231a7d) updates frontend/src/FarmerVoice.jsx, farmerAudio.js and farmerAudio.test.js to listen again after playback, carry the latest turn and expose End conversation. Updated README, architecture, agent design, streaming guide, decisions, progress and evidence.
 - All 53 frontend tests and production build passed. Isolated React simulation verified three replies from one tap, sequential capture, rotating IDs, manual end, single-question mode, silence and private answers.

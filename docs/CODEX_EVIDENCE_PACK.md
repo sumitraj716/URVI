@@ -157,3 +157,7 @@ All 52 frontend tests and the production build passed. A separate local jsdom ch
 ## Phase 5, step 1 — Voice follow-ups
 
 OpenAI Codex, GPT-6 developed [6509bbb](https://github.com/sumitraj716/URVI/commit/6509bbb0bcd12dad3e22ab89f7986d3825231a7d). Ask URVI can reopen the mic after playback with the current conversation ID. Added a session stop and single-question option. All 53 frontend tests and the production build passed. A separate local jsdom simulation with synthetic PCM and mocked services verified three sequential answers from one tap, no recording during playback, stopping, opt-out, silence and screen-only responses. Live speech and physical devices were outside this check.
+
+## Phase 5, step 1 — Silent follow-up fix
+
+OpenAI Codex, GPT-6 developed [8d43d4e](https://github.com/sumitraj716/URVI/commit/8d43d4e90b7c550d37c061070e5440769d21b651). Standalone speech requests bypass prior topics and private lookup answers get a fixed spoken cue. Passed 61 backend tests, 53 frontend tests and production build. The running browser reached playback for two consecutive typed messages including a Hindi speech request. An isolated simulation checked that private text stayed out of synthesis and listening resumed. Physical microphone and speaker output remain unverified.
