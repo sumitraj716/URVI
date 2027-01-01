@@ -3,7 +3,7 @@
 
 URVI is a planned voice-first agricultural assistant for farmers and fertilizer retailers in Bihar, India. The Kisan and Vyapari agents will help people discover fertilizer, manage stock and handle bookings in everyday Hindi, Bhojpuri and Hinglish.
 
-**Phase 4 in progress** — The Kisan and Vyapari APIs support multi-turn conversations and explicitly confirmed actions. LangGraph runs with Groq or Ollama for tool-based reads. ElevenLabs supports file conversion and streaming speech with optional local fallback on macOS. Chat and voice interfaces are pending. Farmers can book shared fertilizer. Retailers can manage inventory, pickups, walk-in sales and sales reports. URVI has no official government integration.
+**Phase 5 in progress** — The Kisan and Vyapari APIs support multi-turn conversations and explicitly confirmed actions. LangGraph runs with Groq or Ollama for tool-based reads. ElevenLabs supports file conversion and streaming speech with optional local fallback on macOS. Farmers can speak or type a request in Ask URVI, edit the transcript and review a booking before deciding. Farmers can book shared fertilizer. Retailers can manage inventory, pickups, walk-in sales and sales reports. URVI has no official government integration.
 
 ## Run locally
 
@@ -43,6 +43,16 @@ Use test accounts and unique passwords. No accounts are seeded. A username uses 
 - Reload to restore the session. **Sign out** revokes the current session. Sign out before sharing the device.
 
 This setup is for local development. The database trusts processes under the same OS user. Retailer provisioning assumes a trusted operator. Recovery, verified retailer onboarding and production deployment are pending.
+
+## Ask URVI as a farmer
+
+Sign in as a Kisan at [URVI](http://127.0.0.1:5173/). **Ask URVI** opens first. Use an HTTPS or loopback browser with microphone permission and a 16 kHz AudioWorklet-capable audio context. Configure [ElevenLabs](#try-elevenlabs-speech) or the [local speech worker](docs/SPEECH_FALLBACK.md) for audio. Typed requests remain available without a microphone. Tool-based reads need a configured [LLM provider](#check-an-llm-provider).
+
+1. Select **Tap to speak**. Once recording starts, ask a short question, then press the red square. Recording stops automatically within 30 seconds. **Cancel** abandons the recording. Speech can go to ElevenLabs and use credits. Keep credentials and pickup codes private.
+2. Check the final transcript, especially products, quantities and booking verbs. If local fallback is shown, expect recognition errors. Correct the text or type a request, then select **Send to URVI**. A recording alone never sends a turn.
+3. Try `नमस्ते` and **Listen to reply**. Playback starts after the complete MP3 arrives. Private profile and order details, reviews and outcomes stay on screen. Use **Start over** for a new request.
+4. With a shared test pack available, try `DAP book karo`, choose a pack if prompted and enter `दू बोरी`. Check the shop, pack, quantity and listed total. Use **Discard** to stop. **Confirm booking** reserves stock in the connected database. For `cancel booking`, check the booking reference before **Confirm cancellation**. Spoken agreement cannot approve either action.
+5. Open **Bookings** to verify the outcome, especially after a connection failure. Changing tabs clears the visible turn. The existing server-side expiry and review rules apply.
 
 ## Manage a private profile
 
@@ -185,7 +195,7 @@ Text and transcripts are limited to 500 characters. Use raw WAV, WebM or MP3 up 
 
 ## Stream voice
 
-With the same speech configuration, restart the API and Vite. Follow the [streaming guide](docs/STREAMING_VOICE.md) to try a synthetic speech round trip with either account. The WebSocket at `/api/speech/stream` supports live partial transcripts and incremental MP3 output. It requires a signed-in session and a matching origin. The browser transport is in frontend/src/voice.js. Microphone and playback controls are planned for Phase 5.
+With the same speech configuration, restart the API and Vite. Follow the [streaming guide](docs/STREAMING_VOICE.md) to try a synthetic speech round trip with either account. The WebSocket at `/api/speech/stream` supports live partial transcripts and incremental MP3 output. It requires a signed-in session and a matching origin. The browser transport is in frontend/src/voice.js. Farmers can try the [microphone and playback controls](#ask-urvi-as-a-farmer).
 
 ## Enable local speech fallback
 

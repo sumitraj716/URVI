@@ -1,6 +1,15 @@
 # Progress
 
-## Current milestone — Phase 4, step 5 fallback verified with regional limitations
+## Current milestone — Phase 5, step 1 verified
+
+[Implementation e114f45](https://github.com/sumitraj716/URVI/commit/e114f451d7afac352c13b84cd6a5d6bc1924d2c6) adds [Ask URVI](../README.md#ask-urvi-as-a-farmer) as the Kisan landing screen with manual microphone capture, editable text, optional playback, fallback notices, pack and booking choices and explicit reviews.
+
+- Updated frontend/src/Account.jsx and added frontend/src/FarmerVoice.jsx, farmerAudio.js, kisan.js, kisan.test.js, pcm.test.js and frontend/public/urvi-pcm.js. Updated README, streaming guide, architecture, agent design, decisions, roadmap, progress and evidence.
+- Passed 59 backend, 75 disposable PostgreSQL and 44 frontend tests. Dependency, migration, 0007 schema comparison, readiness, proxy, production build and built worklet checks passed. Chrome with a synthetic microphone and local-only speech verified editable transcription, manual correction, playback and interruption, clarification, review without a reservation, discard, confirmed booking and cancellation, permission failure, navigation and logout. The temporary databases were removed.
+- No new application dependencies or backend changes. Uses existing speech and Kisan services. Requires a secure context and browser 16 kHz audio support for capture. Playback buffers one short response. Local regional recognition remains unreliable. No physical microphone, human listening test or hosted speech or LLM call in this milestone.
+- Next implement Phase 5, step 2, the retailer dashboard, preserving the existing inventory, bookings and sales views. BHASHINI remains deferred.
+
+## Phase 4, step 5 fallback verified with regional limitations
 
 [Implementation 789fcdc](https://github.com/sumitraj716/URVI/commit/789fcdc15fd9a01207500c9d84ac6e585f42a765) adds automatic local speech fallback for both roles and a local-only mode. BHASHINI remains deferred.
 

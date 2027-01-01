@@ -1,6 +1,6 @@
 # Streaming voice
 
-URVI supports one interruptible speech operation per same-origin WebSocket. Kisan and Vyapari share the same backend voice. The existing file conversion endpoints remain available. Phase 5 will connect microphone and playback controls to the role interfaces.
+URVI supports one interruptible speech operation per same-origin WebSocket. Kisan and Vyapari share the same backend voice. The existing file conversion endpoints remain available. The [Kisan interface](../README.md#ask-urvi-as-a-farmer) connects microphone and playback controls to this transport.
 
 ## Try a synthetic round trip
 

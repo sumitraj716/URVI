@@ -26,7 +26,7 @@
 - [x] Provider fallback ([optional macOS speech backup](SPEECH_FALLBACK.md))
 
 ## Phase 5 — Frontend integration
-- [ ] Farmer voice interface
+- [x] Farmer voice interface ([Ask URVI](../README.md#ask-urvi-as-a-farmer))
 - [ ] Retailer dashboard
 - [ ] Text chatbot
 - [ ] Real-time booking updates

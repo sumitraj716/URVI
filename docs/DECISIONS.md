@@ -124,3 +124,9 @@ An explicit speaker preference for reply style and script remains a proposal pen
 - Isolate pywhispercpp, NumPy and PyAV in a separate environment for local inference and audio format compatibility. Pin versions and verify the model download. The smaller base model distorted meaning in a synthetic Hindi question. Small improved this example but still requires human review.
 - Allow one local attempt for unavailable service or quota. Buffer bounded PCM so a lost connection can still yield a complete local transcript. Stop after partial audio output to avoid repeating a reply. Keep transcript and confirmation protections unchanged.
 - A more natural regional backup voice and better recognition remain open. BHASHINI remains deferred.
+
+## Adopted in Phase 5, step 1
+
+- Open Ask URVI first for Kisan accounts. Preserve existing role permissions, backend turn decisions and the Vyapari landing screen.
+- Use a browser AudioWorklet and the existing socket. Buffer the short MP3 before playback for simple, interruptible decoding without a new dependency. Progressive browser playback remains an option for later latency work.
+- Keep only the current exchange in component memory. Require an editable final transcript, a separate send action and explicit review buttons. Restrict reply playback to non-private topics because synthesis may send text to a hosted provider.

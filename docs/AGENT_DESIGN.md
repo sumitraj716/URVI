@@ -122,3 +122,7 @@ Replace the pending hypothesis on each partial event. A final event ends recogni
 ## Phase 4, step 5 — Degraded speech
 
 On local fallback, identify the backup voice, clear any prior partial transcript and present the final result for correction. Offer typed input if speech fails or a product, quantity or action is uncertain. Local recognition can mishear booking verbs. Never infer missing details or replay a previous turn to recover. The fallback layer has no agent tools and cannot confirm a transaction. LLM selection is unchanged.
+
+## Phase 5, step 1 — Kisan client
+
+Ask URVI displays partial speech while recording and makes the final text editable. Sending the draft is a separate gesture. The latest turn ID accompanies follow-ups. Pack selection can start a booking preview. Only review buttons submit confirm or discard decisions. Start over abandons an active continuation. The browser offers optional speech for help, public listings and clarification prompts. Private profile information, booking history, reviews and outcomes have no playback control. Pickup stays in Bookings.
