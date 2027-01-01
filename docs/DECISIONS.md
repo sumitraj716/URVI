@@ -150,3 +150,7 @@ For profile, booking and cancellation lookup answers, synthesize only a fixed sc
 ## Confirmed — General conversation alongside validated role tools
 
 The requested broader responses need the meaning of the user's message. On the two turn routes, allow general dialogue to send full messages and up to four prior general exchanges to the selected text provider. Keep the existing vocabulary-only restriction for tool selection. Show a disclosure in Ask URVI. Preserve separate Kisan and Vyapari permissions, explicit reviews and backend-written business facts. Use bounded process memory to avoid persisting raw exchanges in PostgreSQL. Groq GPT-OSS 20B is the tested hosted model. Ollama remains selectable without automatic provider switching.
+
+## Confirmed — Gentler speech
+
+Use one per-request ElevenLabs profile for both playback paths and roles. Keep the configured voice and model. Set speed to 0.93, stability to 0.55, similarity boost to 0.75 and style to zero. Set local Lekha to 155 words per minute. These are initial listening preferences. See [ElevenLabs pacing guidance](https://elevenlabs.io/docs/overview/capabilities/text-to-speech/best-practices).

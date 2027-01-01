@@ -1,6 +1,12 @@
 # Progress
 
-## Current milestone — Phase 5 conversational intelligence
+## Current milestone — Phase 5 voice tuning
+
+[27f48eb](https://github.com/sumitraj716/URVI/commit/27f48ebdd79060150261d20c0e52a1285657f2e9) updates backend/speech.py, local_speech.py, agents/dialogue.py, tests/test_speech.py, tests/test_realtime.py and frontend/src/FarmerVoice.jsx. Updated progress, decisions and evidence. Both roles retain the same configured voice. Hear URVI now previews a warmer Hindi greeting.
+- Passed 67 backend and 53 frontend tests, production build, simulated follow-ups and API readiness. Local Lekha generated nonempty 16 kHz audio outside the sandbox. Hosted requests were mocked. No new dependencies.
+- Next listen to the hosted greeting to judge subjective warmth. Retailer dashboard remains the next roadmap item.
+
+## Phase 5 conversational intelligence
 
 [d6b805e](https://github.com/sumitraj716/URVI/commit/d6b805ec2839de435ceb1bae1a20a0ebb1bbc7d1) adds tool-free general conversation and bounded session context to both turn APIs. Modified backend/agents/conversation.py, backend/agents/dialogue.py, backend/tests/test_dialogue.py, backend/tests/integration_conversation.py, frontend/src/FarmerVoice.jsx, README, architecture, agent design, decisions, progress and evidence.
 - Passed 67 backend unit/API tests, 76 disposable PostgreSQL integration tests and 53 frontend tests. Migration round trip, schema comparison, readiness, dependency check, proxy checks, production build and simulated hands-free sequence passed.
