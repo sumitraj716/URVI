@@ -56,6 +56,20 @@ def matches_audio(audio: bytes, media: str) -> bool:
     return False
 
 
+def _speech_payload(message: SpeechText) -> dict[str, Any]:
+    """Use the same gentle delivery for streamed and whole-file speech."""
+    return {
+        "model_id": "eleven_multilingual_v2",
+        "text": message.text,
+        "voice_settings": {
+            "speed": 0.93,
+            "stability": 0.55,
+            "similarity_boost": 0.75,
+            "style": 0.0,
+        },
+    }
+
+
 class ElevenLabs:
     def __init__(self, key: SecretStr, voice: str = DEFAULT_VOICE) -> None:
         if not re.fullmatch(r"[!-~]+", key.get_secret_value()) or not re.fullmatch(
@@ -101,7 +115,7 @@ class ElevenLabs:
         chunks = self._chunks(
             f"text-to-speech/{self._voice}/stream", "audio/mpeg", MAX_AUDIO,
             params={"output_format": "mp3_44100_128"},
-            json={"model_id": "eleven_multilingual_v2", "text": message.text},
+            json=_speech_payload(message),
         )
         async with aclosing(chunks):
             prefix = bytearray()
@@ -119,7 +133,7 @@ class ElevenLabs:
         audio = await self._post(
             f"text-to-speech/{self._voice}", "audio/mpeg", MAX_AUDIO,
             params={"output_format": "mp3_44100_128"},
-            json={"model_id": "eleven_multilingual_v2", "text": message.text},
+            json=_speech_payload(message),
         )
         if not matches_audio(audio, "audio/mpeg"):
             raise SpeechError()

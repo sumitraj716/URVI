@@ -55,7 +55,9 @@ class SpeechTests(unittest.IsolatedAsyncioTestCase):
                          + DEFAULT_VOICE + "?output_format=mp3_44100_128")
         self.assertTrue(request.headers["xi-api-key"] == "synthetic-test-only")
         self.assertEqual(json.loads(request.content),
-                         {"model_id": "eleven_multilingual_v2", "text": "नमस्ते"})
+                         {"model_id": "eleven_multilingual_v2", "text": "नमस्ते",
+                          "voice_settings": {"speed": 0.93, "stability": 0.55,
+                                             "similarity_boost": 0.75, "style": 0.0}})
 
     async def test_transcription_contract(self):
         self.reply = httpx.Response(200, json={"text": " नमस्ते ", "words": [{"extra": 1}]})

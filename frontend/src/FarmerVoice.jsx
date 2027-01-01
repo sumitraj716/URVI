@@ -4,7 +4,7 @@ import { farmerTurn, spokenReply } from './kisan.js'
 
 const solid = 'rounded-full bg-[#164933] px-5 py-3 font-semibold text-white disabled:opacity-50'
 const link = 'min-h-11 px-2 text-sm font-semibold underline underline-offset-4 disabled:opacity-50'
-const greeting = 'नमस्ते, मैं उर्वी हूँ। बताइए, क्या मदद करूँ?'
+const greeting = 'नमस्ते जी, मैं उर्वी हूँ। आराम से बताइए, मैं सुन रही हूँ।'
 const labels = {
   starting: 'Opening microphone…', recording: 'Stop recording', processing: 'Transcribing…',
   loading: 'Preparing audio…', playing: 'Playing reply…', idle: 'Tap to speak',

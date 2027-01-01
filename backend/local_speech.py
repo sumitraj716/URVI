@@ -57,7 +57,7 @@ async def _say(data: bytes, path: Path) -> None:
     voices = await _run(b"", "/usr/bin/say", "-v", "?")
     if not any(line.startswith(b"Lekha ") and b"hi_IN" in line for line in voices.splitlines()):
         raise SpeechUnavailable()
-    await _run(data, "/usr/bin/say", "-v", "Lekha", "--file-format=WAVE",
+    await _run(data, "/usr/bin/say", "-v", "Lekha", "-r", "155", "--file-format=WAVE",
                "--data-format=LEI16@16000", "-o", str(path))
 
 

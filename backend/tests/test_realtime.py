@@ -40,7 +40,10 @@ class RealtimeTests(IsolatedAsyncioTestCase):
             def respond(request):
                 self.assertTrue(request.url.path.endswith("/stream"))
                 self.assertTrue(request.headers["xi-api-key"] == "synthetic-only")
-                self.assertEqual(json.loads(request.content)["text"], "नमस्ते")
+                payload = json.loads(request.content)
+                self.assertEqual(payload["text"], "नमस्ते")
+                self.assertEqual(payload["voice_settings"]["speed"], 0.93)
+                self.assertEqual(payload["voice_settings"]["stability"], 0.55)
                 return httpx.Response(200, stream=audio, headers={"content-type": "audio/mpeg"})
 
             client = httpx.AsyncClient
