@@ -66,6 +66,6 @@ Connect to `/api/speech/stream` using ws locally or wss over HTTPS with the auth
 
 ## Kisan microphone
 
-The browser measures the energy of existing 100 ms PCM frames. Two consecutive frames above the initial threshold start speech detection. After 13 quiet frames it flushes the worklet and sends the stream end marker. Only a nonempty final transcript can start the normal authenticated message request. Eight seconds without detected speech cancels capture. The microphone stays off until the next tap.
+The browser measures the energy of existing 100 ms PCM frames. Two consecutive frames above the initial threshold start speech detection. After 13 quiet frames it flushes the worklet and sends the stream end marker. Only a nonempty final transcript can start the normal authenticated message request. Eight seconds without detected speech cancels capture. With Listen after replies enabled, the microphone reopens only after an eligible spoken reply finishes in a visible microphone-started session. End conversation, manual stop, timeout, failure, hidden page or a screen-only answer ends the loop. A new tap is then required. Each question and spoken reply uses two of the ten speech operations available per account per minute.
 
 Background noise can delay sending or trigger a false start. Quiet voices may be missed and long pauses can split a request. For manual review, disable Auto-send voice before recording or press Stop before the pause. The recording limit also keeps the transcript editable. Cancel abandons the current audio operation.

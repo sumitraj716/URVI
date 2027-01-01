@@ -1,6 +1,12 @@
 # Progress
 
-## Current milestone — Phase 5, step 1 automatic voice submission
+## Current milestone — Phase 5, step 1 voice follow-ups
+
+[6509bbb](https://github.com/sumitraj716/URVI/commit/6509bbb0bcd12dad3e22ab89f7986d3825231a7d) updates frontend/src/FarmerVoice.jsx, farmerAudio.js and farmerAudio.test.js to listen again after playback, carry the latest turn and expose End conversation. Updated README, architecture, agent design, streaming guide, decisions, progress and evidence.
+- All 53 frontend tests and production build passed. Isolated React simulation verified three replies from one tap, sequential capture, rotating IDs, manual end, single-question mode, silence and private answers.
+- No new application dependencies. Physical microphone, speaker and live provider behavior remain unverified for this change. Speech rate limits and background noise can interrupt a session. Next check real-device timing. The next roadmap item remains Phase 5, step 2, the retailer dashboard.
+
+## Phase 5, step 1 automatic voice submission
 
 [f6045cd](https://github.com/sumitraj716/URVI/commit/f6045cd9a5a2155f2b9baf4996c0de5cf6ff635d) adds pause detection, automatic submission and a manual review option in frontend/src/FarmerVoice.jsx, farmerAudio.js, speechPause.js and farmerAudio.test.js. Updated README, agent design, streaming guide, decisions, progress and evidence.
 - All 52 frontend tests and production build passed. An isolated React check with mocked speech and agent responses verified one tap, one final message and one playback.

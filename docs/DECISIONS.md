@@ -138,3 +138,7 @@ Enable automatic speech by default for eligible Kisan responses after an explici
 ## Confirmed — One tap per Kisan voice question
 
 At the user's request, a detected pause now ends capture and submits the final text by default. This supersedes the separate Send requirement for this mode only. Reuse browser PCM frames to avoid adding a provider or sending audio elsewhere. Prepare playback during the tap and keep the existing restrictions on spoken replies. Manual stop and opt-out preserve transcript review. Voice supplies message text only. Booking and cancellation still require explicit review buttons.
+
+## Confirmed — Kisan voice follow-ups
+
+The microphone tap starts a conversation by default when Auto-send voice and Speak replies are enabled. Listen after replies can be disabled for the previous single-question behavior. Wait for playback completion before opening a new microphone stream, reuse the unlocked context and send the latest turn ID. End conversation stops audio even while waiting for a reply. Keep the existing silence timeout, privacy exclusions, explicit transaction decisions and provider limits.

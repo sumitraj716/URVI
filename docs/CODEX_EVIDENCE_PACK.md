@@ -153,3 +153,7 @@ OpenAI Codex (GPT-6) [enabled automatic playback](https://github.com/sumitraj716
 OpenAI Codex, GPT-6 developed [f6045cd](https://github.com/sumitraj716/URVI/commit/f6045cd9a5a2155f2b9baf4996c0de5cf6ff635d). Kisan voice now detects a pause, sends the final question and reuses playback prepared by the microphone tap. Manual editing and explicit transaction review remain available.
 
 All 52 frontend tests and the production build passed. A separate local jsdom check used synthetic PCM and mocked speech and agent responses to verify one tap through playback. No live provider or physical audio test was performed for this change. Field noise and pauses can affect detection.
+
+## Phase 5, step 1 — Voice follow-ups
+
+OpenAI Codex, GPT-6 developed [6509bbb](https://github.com/sumitraj716/URVI/commit/6509bbb0bcd12dad3e22ab89f7986d3825231a7d). Ask URVI can reopen the mic after playback with the current conversation ID. Added a session stop and single-question option. All 53 frontend tests and the production build passed. A separate local jsdom simulation with synthetic PCM and mocked services verified three sequential answers from one tap, no recording during playback, stopping, opt-out, silence and screen-only responses. Live speech and physical devices were outside this check.
