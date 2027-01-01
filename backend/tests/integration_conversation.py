@@ -200,3 +200,23 @@ class ConversationTests(BookingCase):
             self.shop.post(SHOP, json=dict(turn_id=start["turn_id"], bags=n)) for n in (1, 2)))
         self.assertEqual(sorted(r.status_code for r in responses), [200, 409])
         self.assertEqual((await self.stock())["bags"], 10)
+
+    async def test_general_chat_context_is_scoped_and_not_persisted(self) -> None:
+        from backend.llm import ChatResponse
+
+        with patch("backend.agents.dialogue.get_provider") as provider:
+            chat = provider.return_value.chat = AsyncMock(return_value=ChatResponse(
+                provider="groq", model="test", content="Tell me about it.", finish_reason="stop"))
+            first = await self.turn(self.farmer, message="I enjoy poetry")
+            await self.turn(self.shop, message="Tell me a joke")
+            self.assertEqual(len(chat.await_args.args[0].messages), 2)
+            second = await self.turn(self.farmer, turn_id=first["turn_id"], message="What do I enjoy?")
+            self.assertEqual(chat.await_args.args[0].messages[1].content, "I enjoy poetry")
+            with Session(engine) as db:
+                state = db.scalar(select(Conversation).filter_by(turn_id=UUID(second["turn_id"]))).state
+                self.assertNotIn("poetry", str(state))
+                self.assertNotIn("Tell me about it", str(state))
+            await self.turn(self.farmer, turn_id=second["turn_id"], decision="discard")
+            await self.turn(self.farmer, message="Hello again")
+            self.assertEqual(len(chat.await_args.args[0].messages), 2)
+            self.assertEqual((await self.stock())["reserved"], 0)

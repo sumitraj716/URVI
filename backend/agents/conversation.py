@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from backend.agents import kisan, kisan_intent, vyapari, vyapari_intent
+from backend.agents import dialogue, kisan, kisan_intent, vyapari, vyapari_intent
 from backend.agents.actions import (
     STOCK, Action, Fields, Outcome, Preview, Review, apply_review, authorize, preview,
 )
@@ -291,6 +291,7 @@ class GraphState(TypedDict, total=False):
     memory: Memory
     turn: Turn
     response: Response
+    history: dialogue.History
 
 
 def merge(state: GraphState, runtime: Runtime[Identity]) -> GraphState:
@@ -310,14 +311,38 @@ async def answer_question(state: GraphState, runtime: Runtime[Identity]) -> Grap
     return {"response": answer, "memory": memory}
 
 
+def route_turn(state: GraphState) -> str:
+    memory, turn = state["memory"], state["turn"]
+    if memory.fields.action:
+        return "draft"
+    if not turn.message or turn.model_dump(exclude_none=True, exclude={"message", "turn_id"}):
+        return "answer"
+    if dialogue.business(turn.message, memory.topic):
+        return "answer"
+    return "chat"
+
+
+async def chat(state: GraphState, runtime: Runtime[Identity]) -> GraphState:
+    text = state["turn"].message
+    assert text
+    user = runtime.context
+    reply, history = await dialogue.reply(user.role, text, state.get("history", ()))
+    model = kisan.Answer if user.role == Role.kisan else vyapari.ShopAnswer
+    answer = model(intent="help", reply=reply)
+    memory = Memory(topic="help", language=state["memory"].language)
+    return {"memory": memory, "history": history,
+            "response": Response(stage="answer", answer=answer, reply=reply)}
+
+
 def build_graph() -> CompiledStateGraph:
     graph = StateGraph(GraphState, context_schema=Identity)
     graph.add_node("merge", merge)
     graph.add_node("draft", draft_action)
     graph.add_node("answer", answer_question)
+    graph.add_node("chat", chat)
     graph.add_edge(START, "merge")
-    graph.add_conditional_edges("merge", lambda s: "draft" if s["memory"].fields.action else "answer",
-                                ["draft", "answer"])
+    graph.add_conditional_edges("merge", route_turn, ["draft", "answer", "chat"])
+    graph.add_edge("chat", END)
     graph.add_edge("draft", END)
     graph.add_edge("answer", END)
     return graph.compile()
@@ -329,8 +354,13 @@ _graph = build_graph()
 async def respond(user: Identity, key: bytes, turn: Turn | Decision) -> Response:
     # Confirmation bypasses inference. Session material never enters graph state.
     if isinstance(turn, Decision):
-        return await run_in_threadpool(decide, user, key, turn)
+        response = await run_in_threadpool(decide, user, key, turn)
+        dialogue.remember(key, None, (), 0)
+        return response
     memory = await run_in_threadpool(load, user, key, turn.turn_id)
+    history = dialogue.recall(key, turn.turn_id)
     with tracing_context(enabled=False):
-        result = await _graph.ainvoke({"memory": memory, "turn": turn}, context=user)
-    return await run_in_threadpool(save, user, key, turn.turn_id, result["memory"], result["response"])
+        result = await _graph.ainvoke({"memory": memory, "turn": turn, "history": history}, context=user)
+    response = await run_in_threadpool(save, user, key, turn.turn_id, result["memory"], result["response"])
+    dialogue.remember(key, response.turn_id, result["history"], IDLE.total_seconds())
+    return response

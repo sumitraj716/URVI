@@ -278,14 +278,14 @@ export default function FarmerVoice({ user, onBookings }) {
       {!handsFree && <div role="status" className="font-semibold">{recording && autoSend ? 'Listening… pause to send' : labels[audio]}
         {active && <button className={link} onClick={stopMedia}>Cancel</button>}
       </div>}
-      <p className="text-sm text-stone-600">{autoSend ? 'Pause to send automatically. Tap stop to edit first.' : 'Tap stop, check your words and send.'} {autoSend && speak && followUp && 'The mic reopens after each spoken answer and stops after 8 seconds of silence. '}Speech may go to ElevenLabs. Keep pickup codes in Bookings.</p>
+      <p className="text-sm text-stone-600">{autoSend ? 'Pause to send automatically. Tap stop to edit first.' : 'Tap stop, check your words and send.'} {autoSend && speak && followUp && 'The mic reopens after each spoken answer and stops after 8 seconds of silence. '}Speech may go to ElevenLabs. General chat and recent messages may go to the AI provider. Keep private details and pickup codes out of chat.</p>
       {local && <p role="status" className="rounded-xl bg-amber-50 p-2 text-sm text-amber-950">{local}</p>}
       <form className="space-y-2 text-left" onSubmit={event => { event.preventDefault(); send({ message: draft }) }}>
         <label className="block text-sm font-semibold" htmlFor="kisan-request">Check or type your request</label>
         {draft && !active && !busy && <p className="text-sm">Check your words, then tap Send to URVI.</p>}
         <textarea id="kisan-request" rows="2" ref={input} maxLength={500} readOnly={active || busy}
           className="block w-full rounded-xl border border-green-950/25 bg-stone-50 p-3 focus:outline-green-800"
-          placeholder="जैसे, यूरिया कहाँ मिलेगी?" value={['starting', 'recording', 'processing'].includes(audio) ? partial : draft} onChange={event => setDraft(event.target.value)} />
+          placeholder="जैसे, आज मन नहीं लग रहा है या यूरिया कहाँ मिलेगी?" value={['starting', 'recording', 'processing'].includes(audio) ? partial : draft} onChange={event => setDraft(event.target.value)} />
         <div className="flex flex-wrap items-center justify-between gap-2">
           {turn && <button className={link} type="button" disabled={active || busy}
             onClick={() => turn.turn_id ? send({ decision: 'discard' }) : reset()}>
