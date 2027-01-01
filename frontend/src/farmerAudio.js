@@ -1,3 +1,4 @@
+import { speechPause } from './speechPause.js'
 import { openVoice } from './voice.js'
 
 // Unlock playback during the user's gesture, before waiting for the agent.
@@ -14,11 +15,13 @@ export function preparePlayback() {
 }
 
 // Each operation owns its media and socket, including delayed permission results.
-export function farmerAudio({ accountId, text, playback, onState, onPartial, onFinish, onError, onFallback }) {
+export function farmerAudio({ accountId, text, playback, autoSend = false, onState, onPartial, onFinish, onError, onFallback }) {
   let stream, context, node, socket, timer, deadline
   let closed = false
   let ending = false
   let frames = 0
+  const detect = speechPause()
+  let sendFinal = false
 
   function releaseMic() {
     clearTimeout(timer)
@@ -37,7 +40,7 @@ export function farmerAudio({ accountId, text, playback, onState, onPartial, onF
   function finish(value) {
     if (closed) return
     cancel()
-    onFinish(value)
+    onFinish(value, sendFinal)
   }
 
   function fail() {
@@ -46,9 +49,10 @@ export function farmerAudio({ accountId, text, playback, onState, onPartial, onF
     onError()
   }
 
-  function stop() {
+  function stop(afterPause = false) {
     if (!closed && node && !ending) {
       ending = true
+      sendFinal = afterPause
       onState('processing')
       node.port.postMessage('flush')
       stream.getTracks().forEach(track => track.stop())
@@ -83,7 +87,16 @@ export function farmerAudio({ accountId, text, playback, onState, onPartial, onF
             try {
               if (data && frames < 300) {
                 input.send(data)
-                if (++frames === 300) stop()
+                frames++
+                if (!ending && autoSend) {
+                  const event = detect(data)
+                  if (event === 'empty') {
+                    cancel()
+                    return onError('empty')
+                  }
+                  if (event === 'pause') stop(true)
+                }
+                if (frames === 300) stop()
               } else if (!data) {
                 releaseMic()
                 if (!frames) return fail()

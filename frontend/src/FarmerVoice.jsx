@@ -70,6 +70,7 @@ export default function FarmerVoice({ user, onBookings }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [locked, setLocked] = useState(false)
+  const [autoSend, setAutoSend] = useState(true)
   const [speak, setSpeak] = useState(true)
   const prepared = useRef(null)
   const media = useRef(null)
@@ -106,26 +107,37 @@ export default function FarmerVoice({ user, onBookings }) {
 
   function start(text, playback) {
     if (media.current || pending.current) return
+    if (!text && autoSend && speak) prepared.current = preparePlayback()
     setAudio(text ? 'loading' : 'starting')
     setError('')
-    setLocal('')
+    if (!text) setLocal('')
     media.current = farmerAudio({
-      accountId: user.id, text, playback, onState: setAudio, onPartial: setPartial,
+      accountId: user.id, text, playback, autoSend, onState: setAudio, onPartial: setPartial,
       onFallback() {
         setPartial('')
-        setLocal(text ? 'Using the backup voice, Lekha.' : 'Local transcription · Check the product and quantity carefully.')
+        if (text) {
+          setLocal(previous => previous.includes('Lekha') ? previous : (previous + ' Using the backup voice, Lekha.').trim())
+        } else {
+          setLocal('Local transcription · Check the product and quantity carefully.')
+        }
       },
-      onFinish(result) {
+      onFinish(result, sendFinal) {
         media.current = null
         setAudio('idle')
         setPartial('')
         if (!text) {
           setDraft(result)
-          input.current?.focus()
+          if (autoSend && sendFinal && result?.trim() && !document.hidden) {
+            send({ message: result }, true)
+          } else {
+            releasePrepared()
+            input.current?.focus()
+          }
         }
       },
-      onError() {
+      onError(reason) {
         stopMedia()
+        if (reason === 'empty') return setError('No speech detected. Tap the microphone and try again.')
         setError(text ? 'Could not play audio. Check the tab sound and try again.' :
           'Could not record or transcribe. Check microphone access or type your request.')
       },
@@ -140,11 +152,11 @@ export default function FarmerVoice({ user, onBookings }) {
     setLocal('')
   }
 
-  async function send(body) {
+  async function send(body, fromMic = false) {
     if (pending.current || media.current) return
     const controller = new AbortController()
     pending.current = controller
-    if (speak && !body.decision) prepared.current = preparePlayback()
+    if (!fromMic && speak && !body.decision) prepared.current = preparePlayback()
     setBusy(true)
     setError('')
     try {
@@ -158,7 +170,7 @@ export default function FarmerVoice({ user, onBookings }) {
       setTurn(result)
       setSent(body.message?.trim() ?? '')
       setDraft('')
-      setLocal('')
+      if (!fromMic) setLocal('')
       const speech = spokenReply(result)
       if (speech && speak && !document.hidden && !body.decision) {
         if (prepared.current) {
@@ -198,7 +210,12 @@ export default function FarmerVoice({ user, onBookings }) {
     {!review && !locked && <>
       <div className="flex flex-wrap items-center justify-center gap-x-4 text-sm">
         <label className="flex min-h-11 items-center gap-2 font-semibold">
-          <input type="checkbox" className="size-5 accent-green-900" checked={speak} disabled={busy}
+          <input type="checkbox" className="size-5 accent-green-900" checked={autoSend} disabled={busy || active}
+            onChange={event => setAutoSend(event.target.checked)} />
+          Auto-send voice
+        </label>
+        <label className="flex min-h-11 items-center gap-2 font-semibold">
+          <input type="checkbox" className="size-5 accent-green-900" checked={speak} disabled={busy || (active && !['loading', 'playing'].includes(audio))}
             onChange={event => {
               setSpeak(event.target.checked)
               if (audio === 'loading' || audio === 'playing') stopMedia()
@@ -222,14 +239,14 @@ export default function FarmerVoice({ user, onBookings }) {
         </button>
         <span className="rotate-180"><Wave /></span>
       </div>
-      <div role="status" className="font-semibold">{labels[audio]}
+      <div role="status" className="font-semibold">{recording && autoSend ? 'Listening… pause to send' : labels[audio]}
         {active && <button className={link} onClick={stopMedia}>Cancel</button>}
       </div>
-      <p className="text-sm text-stone-600">Up to 30 seconds. Speech may go to ElevenLabs. Keep pickup codes in Bookings.</p>
+      <p className="text-sm text-stone-600">{autoSend ? 'Pause to send automatically. Tap stop to edit first.' : 'Tap stop, check your words and send.'} Speech may go to ElevenLabs. Keep pickup codes in Bookings.</p>
       {local && <p role="status" className="rounded-xl bg-amber-50 p-2 text-sm text-amber-950">{local}</p>}
       <form className="space-y-2 text-left" onSubmit={event => { event.preventDefault(); send({ message: draft }) }}>
         <label className="block text-sm font-semibold" htmlFor="kisan-request">Check or type your request</label>
-        {draft && !active && <p className="text-sm">Check your words, then tap Send to URVI.</p>}
+        {draft && !active && !busy && <p className="text-sm">Check your words, then tap Send to URVI.</p>}
         <textarea id="kisan-request" rows="2" ref={input} maxLength={500} readOnly={active || busy}
           className="block w-full rounded-xl border border-green-950/25 bg-stone-50 p-3 focus:outline-green-800"
           placeholder="जैसे, यूरिया कहाँ मिलेगी?" value={['starting', 'recording', 'processing'].includes(audio) ? partial : draft} onChange={event => setDraft(event.target.value)} />

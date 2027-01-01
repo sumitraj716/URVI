@@ -17,7 +17,7 @@ function environment(t) {
   }
   globalThis.WebSocket = class {
     constructor() { socket = this }
-    send(data) { calls.push(JSON.parse(data).type) }
+    send(data) { if (typeof data === 'string') calls.push(data === 'end' ? 'end' : JSON.parse(data).type) }
     close() {}
   }
   const options = {
@@ -57,4 +57,97 @@ test('unavailable audio can be skipped without blocking a text turn', t => {
   environment(t)
   globalThis.AudioContext = undefined
   assert.equal(preparePlayback(), null)
+})
+
+async function listen(t, autoSend = true) {
+  const { calls, socket } = environment(t)
+  const original = globalThis.AudioWorkletNode
+  const devices = Object.getOwnPropertyDescriptor(navigator, 'mediaDevices')
+  t.after(() => {
+    globalThis.AudioWorkletNode = original
+    if (devices) Object.defineProperty(navigator, 'mediaDevices', devices)
+    else delete navigator.mediaDevices
+  })
+  const track = { stop() { calls.push('stopped') } }
+  Object.defineProperty(navigator, 'mediaDevices', {
+    configurable: true, value: { getUserMedia: async () => ({ getTracks: () => [track] }) },
+  })
+  Object.assign(AudioContext.prototype, {
+    sampleRate: 16000, audioWorklet: { async addModule() {} },
+    createMediaStreamSource: () => ({ connect: node => node }),
+  })
+  const port = { postMessage: event => calls.push(event) }
+  globalThis.AudioWorkletNode = class {
+    port = port
+    connect() {}
+    disconnect() {}
+  }
+  const results = []
+  const media = farmerAudio({
+    accountId: 'test', autoSend, onState: state => calls.push(state),
+    onError: reason => calls.push(reason), onFinish: (...args) => results.push(args),
+  })
+  t.after(media.cancel)
+  await new Promise(resolve => setImmediate(resolve))
+  socket().onopen()
+  const event = type => socket().onmessage({ data: JSON.stringify({ type, text: type === 'partial' ? 'न' : 'नमस्ते' }) })
+  event('ready')
+  function frames(count, amplitude = 0) {
+    const data = new Int16Array(1600).fill(amplitude).buffer
+    for (let i = 0; i < count; i++) port.onmessage({ data })
+  }
+  return { calls, media, frames, event, results, flush: () => port.onmessage({ data: null }) }
+}
+
+test('a brief pause continues listening and sustained quiet sends only the final transcript once', async t => {
+  const { calls, frames, event, results, flush } = await listen(t)
+  frames(15)
+  frames(4, 2500)
+  event('partial')
+  frames(12)
+  frames(3, 2000)
+  frames(12, 60)
+  assert.ok(!calls.includes('flush'))
+  frames(2)
+  assert.equal(calls.filter(x => x === 'flush').length, 1)
+  assert.ok(calls.includes('stopped'))
+  flush()
+  assert.equal(calls.at(-1), 'end')
+  assert.deepEqual(results, [])
+  event('final')
+  event('final')
+  assert.deepEqual(results, [['नमस्ते', true]])
+})
+
+test('silence and a single click release the microphone without sending', async t => {
+  const { calls, frames, results } = await listen(t)
+  frames(1, 5000)
+  frames(79)
+  assert.ok(calls.includes('stopped'))
+  assert.equal(calls.at(-1), 'empty')
+  assert.ok(!calls.includes('end'))
+  assert.deepEqual(results, [])
+})
+
+for (const autoSend of [true, false]) {
+  test('manual stop keeps an editable draft with auto-send ' + autoSend, async t => {
+    const { calls, frames, media, flush, event, results } = await listen(t, autoSend)
+    frames(4, 3000)
+    frames(autoSend ? 5 : 20)
+    assert.ok(!calls.includes('flush'))
+    media.stop()
+    flush()
+    event('final')
+    assert.deepEqual(results, [['नमस्ते', false]])
+  })
+}
+
+test('cancel during transcription ignores a late final', async t => {
+  const { frames, media, flush, event, results } = await listen(t)
+  frames(3, 1500)
+  frames(13)
+  flush()
+  media.cancel()
+  event('final')
+  assert.deepEqual(results, [])
 })
