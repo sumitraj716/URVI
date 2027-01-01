@@ -270,7 +270,8 @@ async def read(user: Identity, state: Memory, turn: Turn) -> Response:
               "inventory": "inventory", "availability": "fertilizer", "profile": "farm profile",
               "book": "fertilizer", "cancel": "booking status"}
     words = (kisan_intent if user.role == Role.kisan else vyapari_intent).topic_words(message)
-    if state.topic in topics and not set(words).intersection({
+    voice_request = user.role == Role.kisan and kisan_intent.asks_to_speak(message, words)
+    if not voice_request and state.topic in topics and not set(words).intersection({
         "stock", "inventory", "sales", "बिक्री", "booking", "bookings", "बुकिंग", "profile", "फसल",
     }):
         message = f"{topics[state.topic]} {message}"[:500]

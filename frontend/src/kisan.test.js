@@ -34,7 +34,8 @@ test('playback excludes private answers, reviews and outcomes', () => {
   assert.equal(spokenReply(answer), answer.reply)
   assert.equal(spokenReply({ stage: 'clarify', reply: 'कितनी बोरी?' }), 'कितनी बोरी?')
   for (const intent of ['bookings', 'cancel', 'profile']) {
-    assert.equal(spokenReply({ ...answer, answer: { intent } }), '')
+    const cue = spokenReply({ ...answer, reply: 'private', answer: { intent } })
+    assert.equal(cue, 'जवाब स्क्रीन पर है। और क्या पूछना है?')
   }
   assert.equal(spokenReply(review), '')
   assert.equal(spokenReply({ stage: 'completed', reply: 'private' }), '')

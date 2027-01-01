@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from backend.agents.kisan_intent import (
-    NEAR, Intent, topic_words,
+    NEAR, Intent, asks_to_speak, topic_words,
 )
 from backend.agents.language import ADVICE, Style, product_terms, style
 from backend.agents.tools import execute, propose
@@ -71,7 +71,7 @@ class State(TypedDict, total=False):
 
 async def route(state: State, runtime: Runtime[Context]) -> State:
     words = state["words"]
-    if not words or ADVICE.intersection(words):
+    if not words or ADVICE.intersection(words) or asks_to_speak(runtime.context.question.message, words):
         return {"intent": "help"}
     return {"call": await propose(get_provider(), runtime.context.user.role, words)}
 
@@ -154,6 +154,11 @@ def orders(state: State, runtime: Runtime[Context]) -> State:
 
 
 def help_farmer(state: State, runtime: Runtime[Context]) -> State:
+    if asks_to_speak(runtime.context.question.message, state["words"]):
+        return {"answer": Answer(intent="help", reply=runtime.context.say(
+            "जी, मैं उर्वी हूँ। बताइए, क्या पूछना है?",
+            "जी, हम उर्वी हईं। बताईं, का पूछे के बा?",
+            "Ji, main Urvi hoon. Bataiye, kya poochhna hai?"))}
     if ADVICE.intersection(state["words"]):
         return {"answer": Answer(intent="help", reply=runtime.context.say(
             "मेरे पास सही मात्रा की पक्की जानकारी नहीं है। कृषि विशेषज्ञ से पूछें।",

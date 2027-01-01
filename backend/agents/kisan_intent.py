@@ -20,3 +20,14 @@ use how much कैसे
 
 def topic_words(text: str) -> list[str]:
     return select_words(text, TOPICS)
+
+
+def asks_to_speak(text: str, words: list[str]) -> bool:
+    """Recognize a standalone request for voice without overriding a business topic."""
+    fillers = {"hai", "do", "karo", "karna", "करो", "कर", "करें", "दीजिए", "करना", "कैसे", "how"}
+    if set(words) - BHOJPURI - fillers:
+        return False
+    return bool(select_words(text, {
+        "बोल", "बोलो", "बोलकर", "बोलिए", "बोलिये", "बोलीं", "आवाज़", "आवाज", "सुनाओ",
+        "bol", "bolo", "boliye", "bolke", "awaaz", "awaz", "speak", "talk", "aloud",
+    }))

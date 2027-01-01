@@ -50,6 +50,10 @@ export async function farmerTurn(user, turn, input, signal, request = fetch) {
 
 // Only public availability, guidance and clarification can leave the browser for speech.
 export function spokenReply(turn) {
+  // A constant cue keeps voice follow-ups open without synthesizing any private text.
+  if (turn?.stage === 'answer' && ['profile', 'bookings', 'cancel'].includes(turn.answer?.intent)) {
+    return 'जवाब स्क्रीन पर है। और क्या पूछना है?'
+  }
   if (turn?.stage === 'clarify' || (turn?.stage === 'answer' &&
       ['availability', 'book', 'help'].includes(turn.answer?.intent))) {
     return turn.reply.length <= 500 ? turn.reply : ''
