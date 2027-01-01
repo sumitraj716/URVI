@@ -151,3 +151,26 @@ test('cancel during transcription ignores a late final', async t => {
   event('final')
   assert.deepEqual(results, [])
 })
+
+test('successive replies share the unlocked context and finish only after playback', async t => {
+  const { calls, source, options, socket } = environment(t)
+  const shared = preparePlayback({ sampleRate: 16000 })
+  for (const text of ['नमस्ते', 'कितनी बोरी?']) {
+    const media = farmerAudio({ ...options, text, shared })
+    await Promise.resolve()
+    socket().onopen()
+    socket().onmessage({ data: '{"type":"ready"}' })
+    socket().onmessage({ data: new ArrayBuffer(32) })
+    socket().onmessage({ data: '{"type":"done"}' })
+    await new Promise(resolve => setImmediate(resolve))
+    assert.equal(calls.at(-1), 'playing')
+    source.onended()
+    assert.equal(calls.at(-1), 'end')
+    media.cancel()
+  }
+  assert.equal(calls.filter(value => value === 'context').length, 1)
+  assert.equal(calls.filter(value => value === 'start').length, 2)
+  assert.ok(!calls.includes('closed'))
+  await shared.close()
+  assert.equal(calls.at(-1), 'closed')
+})

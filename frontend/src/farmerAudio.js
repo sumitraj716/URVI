@@ -2,10 +2,10 @@ import { speechPause } from './speechPause.js'
 import { openVoice } from './voice.js'
 
 // Unlock playback during the user's gesture, before waiting for the agent.
-export function preparePlayback() {
+export function preparePlayback(options) {
   let context
   try {
-    context = new AudioContext()
+    context = new AudioContext(options)
     context.resume().catch(() => {})
     return context
   } catch {
@@ -14,9 +14,9 @@ export function preparePlayback() {
   }
 }
 
-// Each operation owns its media and socket, including delayed permission results.
-export function farmerAudio({ accountId, text, playback, autoSend = false, onState, onPartial, onFinish, onError, onFallback }) {
-  let stream, context, node, socket, timer, deadline
+// Each operation releases its own tracks and socket. Only the caller closes a shared context.
+export function farmerAudio({ accountId, text, playback, shared, autoSend = false, onState, onPartial, onFinish, onError, onFallback }) {
+  let stream, microphone, context, node, socket, timer, deadline
   let closed = false
   let ending = false
   let frames = 0
@@ -26,6 +26,7 @@ export function farmerAudio({ accountId, text, playback, autoSend = false, onSta
   function releaseMic() {
     clearTimeout(timer)
     stream?.getTracks().forEach(track => track.stop())
+    microphone?.disconnect?.()
     node?.disconnect()
   }
 
@@ -34,7 +35,7 @@ export function farmerAudio({ accountId, text, playback, autoSend = false, onSta
     clearTimeout(deadline)
     releaseMic()
     socket?.cancel()
-    if (context && context.state !== 'closed') context.close().catch(() => {})
+    if (!shared && context && context.state !== 'closed') context.close().catch(() => {})
   }
 
   function finish(value) {
@@ -61,7 +62,7 @@ export function farmerAudio({ accountId, text, playback, autoSend = false, onSta
 
   async function begin() {
     const recording = text === undefined
-    context = playback ?? new AudioContext(recording ? { sampleRate: 16000 } : {})
+    context = shared ?? playback ?? new AudioContext(recording ? { sampleRate: 16000 } : {})
     if (!recording) deadline = setTimeout(fail, 3000)
     await context.resume()
     if (!recording) clearTimeout(deadline)
@@ -105,7 +106,8 @@ export function farmerAudio({ accountId, text, playback, autoSend = false, onSta
             } catch { fail() }
           }
           node.onprocessorerror = fail
-          context.createMediaStreamSource(stream).connect(node).connect(context.destination)
+          microphone = context.createMediaStreamSource(stream)
+          microphone.connect(node).connect(context.destination)
           timer = setTimeout(stop, 29500)
           onState('recording')
         } catch { fail() }
