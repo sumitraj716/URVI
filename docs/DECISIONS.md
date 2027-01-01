@@ -146,3 +146,7 @@ The microphone tap starts a conversation by default when Auto-send voice and Spe
 ## Confirmed — Keep private answer text out of speech while continuing follow-ups
 
 For profile, booking and cancellation lookup answers, synthesize only a fixed screen prompt. The browser can then resume hands-free capture. Never interpolate private answer text. Transaction review and outcome screens remain silent. Standalone requests to speak route to local Kisan help before topic inheritance.
+
+## Confirmed — General conversation alongside validated role tools
+
+The requested broader responses need the meaning of the user's message. On the two turn routes, allow general dialogue to send full messages and up to four prior general exchanges to the selected text provider. Keep the existing vocabulary-only restriction for tool selection. Show a disclosure in Ask URVI. Preserve separate Kisan and Vyapari permissions, explicit reviews and backend-written business facts. Use bounded process memory to avoid persisting raw exchanges in PostgreSQL. Groq GPT-OSS 20B is the tested hosted model. Ollama remains selectable without automatic provider switching.

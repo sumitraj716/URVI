@@ -161,3 +161,7 @@ OpenAI Codex, GPT-6 developed [6509bbb](https://github.com/sumitraj716/URVI/comm
 ## Phase 5, step 1 — Silent follow-up fix
 
 OpenAI Codex, GPT-6 developed [8d43d4e](https://github.com/sumitraj716/URVI/commit/8d43d4e90b7c550d37c061070e5440769d21b651). Standalone speech requests bypass prior topics and private lookup answers get a fixed spoken cue. Passed 61 backend tests, 53 frontend tests and production build. The running browser reached playback for two consecutive typed messages including a Hindi speech request. An isolated simulation checked that private text stayed out of synthesis and listening resumed. Physical microphone and speaker output remain unverified.
+
+## Phase 5 — Conversational intelligence
+
+OpenAI Codex, GPT-6 developed [d6b805e](https://github.com/sumitraj716/URVI/commit/d6b805ec2839de435ceb1bae1a20a0ebb1bbc7d1). The application used Groq GPT-OSS 20B for live tests. Added a general dialogue branch, four-exchange context, privacy notice and role isolation tests. Verified 67 backend unit/API, 76 PostgreSQL integration and 53 frontend tests, migrations, dependency and proxy checks, readiness and build. Synthetic live prompts covered Hindi, Hinglish and Bhojpuri. Browser playback started twice with typed input. A separate simulation covered hands-free follow-ups. Regional fluency, full instruction following and physical audio remain unverified. No live Ollama check in this milestone.

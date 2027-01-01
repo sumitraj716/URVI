@@ -3,7 +3,7 @@
 
 URVI is a planned voice-first agricultural assistant for farmers and fertilizer retailers in Bihar, India. The Kisan and Vyapari agents will help people discover fertilizer, manage stock and handle bookings in everyday Hindi, Bhojpuri and Hinglish.
 
-**Phase 5 in progress** — The Kisan and Vyapari APIs support multi-turn conversations and explicitly confirmed actions. LangGraph runs with Groq or Ollama for tool-based reads. ElevenLabs supports file conversion and streaming speech with optional local fallback on macOS. Farmers can speak or type a request in Ask URVI, edit the transcript and review a booking before deciding. Farmers can book shared fertilizer. Retailers can manage inventory, pickups, walk-in sales and sales reports. URVI has no official government integration.
+**Phase 5 in progress** — The Kisan and Vyapari APIs support multi-turn conversations and explicitly confirmed actions. LangGraph uses Groq or Ollama for general dialogue and tool-based reads. ElevenLabs supports file conversion and streaming speech with optional local fallback on macOS. Farmers can speak or type a request in Ask URVI, edit the transcript and review a booking before deciding. Farmers can book shared fertilizer. Retailers can manage inventory, pickups, walk-in sales and sales reports. URVI has no official government integration.
 
 ## Run locally
 
@@ -43,6 +43,14 @@ Use test accounts and unique passwords. No accounts are seeded. A username uses 
 - Reload to restore the session. **Sign out** revokes the current session. Sign out before sharing the device.
 
 This setup is for local development. The database trusts processes under the same OS user. Retailer provisioning assumes a trusted operator. Recovery, verified retailer onboarding and production deployment are pending.
+
+## Conversational intelligence
+
+Use the authenticated Kisan or Vyapari turn API with a configured [provider](#check-an-llm-provider). For the tested hosted setup, set `URVI_LLM_PROVIDER=groq` and `GROQ_MODEL=openai/gpt-oss-20b` with your Groq key in the backend environment. Restart the API after changing configuration. Ollama remains a manual local alternative. The single-question APIs retain their earlier behavior.
+
+In Ask URVI try “कल मेरी कविता प्रतियोगिता है।” Then ask “मैंने किस प्रतियोगिता की बात की थी?” API clients send the latest turn ID with each follow-up. Use **Start over** to discard the conversation.
+
+General chat sends the current message and up to four recent general exchanges to the configured model. Avoid private or sensitive information. The server keeps that context in memory for up to 15 minutes of inactivity. Restarting or switching workers can lose it. Business records stay out of chat prompts. Replies are short for voice playback. General answers can be wrong. Verified agricultural retrieval is still pending.
 
 ## Ask URVI as a farmer
 

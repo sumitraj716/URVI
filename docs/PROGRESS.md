@@ -1,6 +1,13 @@
 # Progress
 
-## Current milestone — Phase 5, step 1 silent follow-up fix
+## Current milestone — Phase 5 conversational intelligence
+
+[d6b805e](https://github.com/sumitraj716/URVI/commit/d6b805ec2839de435ceb1bae1a20a0ebb1bbc7d1) adds tool-free general conversation and bounded session context to both turn APIs. Modified backend/agents/conversation.py, backend/agents/dialogue.py, backend/tests/test_dialogue.py, backend/tests/integration_conversation.py, frontend/src/FarmerVoice.jsx, README, architecture, agent design, decisions, progress and evidence.
+- Passed 67 backend unit/API tests, 76 disposable PostgreSQL integration tests and 53 frontend tests. Migration round trip, schema comparison, readiness, dependency check, proxy checks, production build and simulated hands-free sequence passed.
+- Live Groq GPT-OSS 20B checks covered Hindi recall, Hinglish explanations and Bhojpuri storytelling. The browser played two typed responses and reset successfully. Physical microphone and speakers were not verified. Ollama was not live-tested for this upgrade.
+- No new dependencies. Context is worker-local. Replies can omit parts of a request, assume gender or use awkward phrasing. Filters can misclassify mixed requests. Evaluate more regional speech samples. Next roadmap item remains the Phase 5 retailer dashboard. Agricultural retrieval is pending.
+
+## Phase 5, step 1 silent follow-up fix
 
 [8d43d4e](https://github.com/sumitraj716/URVI/commit/8d43d4e90b7c550d37c061070e5440769d21b651) changes backend/agents/conversation.py, kisan.py, kisan_intent.py, backend/tests/test_kisan.py, frontend/src/kisan.js and kisan.test.js. Updated README, agent design, decisions, progress and evidence.
 - The running app showed a profile response to a speech request. Standalone speech requests now bypass inherited topics. Private lookup answers play a fixed cue and allow follow-ups.
