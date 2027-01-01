@@ -1,0 +1,106 @@
+import { openVoice } from './voice.js'
+
+// Each operation owns its media and socket, including delayed permission results.
+export function farmerAudio({ accountId, text, onState, onPartial, onFinish, onError, onFallback }) {
+  let stream, context, node, socket, timer, deadline
+  let closed = false
+  let ending = false
+  let frames = 0
+
+  function releaseMic() {
+    clearTimeout(timer)
+    stream?.getTracks().forEach(track => track.stop())
+    node?.disconnect()
+  }
+
+  function cancel() {
+    closed = true
+    clearTimeout(deadline)
+    releaseMic()
+    socket?.cancel()
+    if (context && context.state !== 'closed') context.close().catch(() => {})
+  }
+
+  function finish(value) {
+    if (closed) return
+    cancel()
+    onFinish(value)
+  }
+
+  function fail() {
+    if (closed) return
+    cancel()
+    onError()
+  }
+
+  function stop() {
+    if (!closed && node && !ending) {
+      ending = true
+      onState('processing')
+      node.port.postMessage('flush')
+      stream.getTracks().forEach(track => track.stop())
+    }
+  }
+
+  async function begin() {
+    const recording = text === undefined
+    context = new AudioContext(recording ? { sampleRate: 16000 } : {})
+    await context.resume()
+    if (closed) return
+    if (recording) {
+      if (context.sampleRate !== 16000) throw new Error('Unsupported sample rate')
+      await context.audioWorklet.addModule('/urvi-pcm.js')
+      if (closed) return
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } })
+      if (closed) return releaseMic()
+      stream.getTracks().forEach(track => { track.onended = fail })
+    }
+    const chunks = []
+    socket = openVoice({
+      accountId, text, onError: fail, onPartial, onFallback,
+      onReady(input) {
+        if (!recording || closed) return
+        try {
+          node = new AudioWorkletNode(context, 'urvi-pcm')
+          node.port.onmessage = ({ data }) => {
+            if (closed) return
+            try {
+              if (data && frames < 300) {
+                input.send(data)
+                if (++frames === 300) stop()
+              } else if (!data) {
+                releaseMic()
+                if (!frames) return fail()
+                input.end()
+              }
+            } catch { fail() }
+          }
+          node.onprocessorerror = fail
+          context.createMediaStreamSource(stream).connect(node).connect(context.destination)
+          timer = setTimeout(stop, 29500)
+          onState('recording')
+        } catch { fail() }
+      },
+      onAudio: chunk => chunks.push(chunk),
+      async onFinish(result) {
+        if (recording) return finish(result)
+        try {
+          const data = await new Blob(chunks).arrayBuffer()
+          const audio = await context.decodeAudioData(data)
+          if (closed) return
+          const source = context.createBufferSource()
+          source.buffer = audio
+          source.connect(context.destination)
+          source.onended = () => finish()
+          source.start()
+          onState('playing')
+          clearTimeout(deadline)
+        } catch { fail() }
+      },
+    })
+  }
+
+  deadline = setTimeout(fail, 55000)
+  begin().catch(fail)
+  return { cancel, stop }
+}

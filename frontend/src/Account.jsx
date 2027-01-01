@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import FarmerVoice from './FarmerVoice.jsx'
 import Bookings from './Bookings.jsx'
 import Inventory from './Inventory.jsx'
 import Sales from './Sales.jsx'
@@ -19,9 +20,10 @@ export default function Account() {
     setBusy(true)
     setError('')
     try {
-      setUser(await auth(action, credentials))
+      const account = await auth(action, credentials)
+      setUser(account)
       setRegister(false)
-      setTab(0)
+      setTab(account?.role === 'kisan' ? 3 : 0)
     } catch (err) {
       setError(err.constructor === Error ? err.message : 'Connection failed. Please try again.')
     } finally {
@@ -39,17 +41,22 @@ export default function Account() {
     run(register ? 'register' : 'login', credentials)
   }
 
+  const tabs = user?.role === 'kisan'
+    ? [[3, 'Ask URVI'], [1, 'Find fertilizer'], [2, 'Bookings'], [0, 'My profile']]
+    : [[0, 'My profile'], [1, 'Inventory'], [2, 'Bookings'], [3, 'Sales']]
+
   return (
     <div className="border-b border-green-950/10 p-6 sm:px-10">
       {user ? (
         <div className="space-y-4 text-center">
           <h2 className="break-all text-2xl font-bold">नमस्ते, {user.username}!</h2>
           <p>Signed in as <strong>{user.role === 'kisan' ? 'Kisan' : 'Vyapari'}</strong></p>
-          <nav className="flex rounded-full bg-stone-100 p-1 text-sm font-semibold">
-            {['My profile', user.role === 'kisan' ? 'Find fertilizer' : 'Inventory', 'Bookings', ...(user.role === 'vyapari' ? ['Sales'] : [])].map((label, i) =>
+          <nav className="grid grid-cols-2 rounded-2xl bg-stone-100 p-1 text-sm font-semibold sm:grid-cols-4 sm:rounded-full">
+            {tabs.map(([i, label]) =>
               <button key={label} aria-pressed={tab === i} onClick={() => setTab(i)}
                 className="flex-1 rounded-full py-3 text-xs sm:text-sm aria-pressed:bg-white aria-pressed:shadow-sm">{label}</button>)}
           </nav>
+          {tab === 3 && user.role === 'kisan' && !busy && <FarmerVoice key={user.id} user={user} onBookings={() => setTab(2)} />}
           {tab === 0 && <Profile key={user.id} user={user} />}
           {tab === 1 && <Inventory key={user.id} user={user} onBooked={() => setTab(2)} />}
           {tab === 2 && <Bookings key={user.id} user={user} />}

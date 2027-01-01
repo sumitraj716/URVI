@@ -1,0 +1,212 @@
+import React, { useEffect, useRef, useState } from 'react'
+import { farmerAudio } from './farmerAudio.js'
+import { farmerTurn, spokenReply } from './kisan.js'
+
+const solid = 'rounded-full bg-[#164933] px-5 py-3 font-semibold text-white disabled:opacity-50'
+const link = 'min-h-11 px-2 text-sm font-semibold underline underline-offset-4 disabled:opacity-50'
+const labels = {
+  starting: 'Opening microphone…', recording: 'Stop recording', processing: 'Transcribing…',
+  loading: 'Preparing audio…', playing: 'Playing reply…', idle: 'Tap to speak',
+}
+const bars = [9, 18, 12, 32, 20, 42, 24]
+
+function Wave() {
+  return <span aria-hidden="true" className="flex items-center gap-1">
+    {bars.map(height => <i key={height} className="w-1 rounded-full bg-[#92b883]" style={{ height }} />)}
+  </span>
+}
+
+function Pack({ item }) {
+  return <div className="space-y-1 text-sm">
+    <strong className="text-base">{item.name}{item.bag_kg && ' · ' + item.bag_kg + ' kg'}</strong>
+    <p>{[item.shop_name, item.district, item.pin_code].filter(Boolean).join(' · ')}</p>
+    {item.status && <p>#{item.id.slice(0, 8)} · {item.status}</p>}
+  </div>
+}
+
+function Details({ turn, send, busy, onBookings }) {
+  const review = turn.draft?.review
+  if (review) {
+    const booking = review.action === 'book'
+    return <section className="space-y-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-left">
+      <h3 className="text-lg font-bold">{booking ? 'Review booking' : 'Review cancellation'}</h3>
+      <Pack item={review.target} />
+      <p>{review.bags} bags · {review.price_inr == null ? 'Price not listed' : '₹' + review.price_inr + ' per bag'}</p>
+      {review.total_inr != null && <p className="font-bold">Total ₹{review.total_inr}</p>}
+      <p className="text-sm">{booking ? 'Confirmation reserves these bags and sends a request.' : 'Confirmation releases the reserved bags.'}</p>
+      <div className="flex flex-wrap gap-2">
+        <button className={solid} disabled={busy} onClick={() => send({ decision: 'confirm' })}>
+          {booking ? 'Confirm booking' : 'Confirm cancellation'}
+        </button>
+        <button className={link} disabled={busy} onClick={() => send({ decision: 'discard' })}>Discard</button>
+      </div>
+    </section>
+  }
+  const options = turn.draft?.choices ?? turn.answer?.listings ?? []
+  const choose = turn.draft?.missing.includes('target_id')
+  return <>
+    {options.map(item => <div key={item.id} className="rounded-xl border border-green-950/15 p-3 text-left">
+      <Pack item={item} />
+      <p className="text-sm">{item.bags} bags {item.status ? 'booked' : 'available'} · {item.price_inr == null ? 'Price not listed' : '₹' + item.price_inr + ' per bag'}</p>
+      {(choose || turn.answer) && <button className={link} disabled={busy}
+        onClick={() => send({ target_id: item.id })}>{choose ? 'Choose this option' : 'Choose pack'}</button>}
+    </div>)}
+    {turn.answer?.bookings?.map(item => <div className="rounded-xl bg-stone-50 p-3 text-left" key={item.id}>
+      <Pack item={item} /><p>{item.bags} bags</p>
+    </div>)}
+    {(turn.stage === 'completed' || turn.answer?.bookings?.length > 0) &&
+      <button className={link} onClick={onBookings}>View bookings</button>}
+  </>
+}
+
+export default function FarmerVoice({ user, onBookings }) {
+  const [turn, setTurn] = useState(null)
+  const [sent, setSent] = useState('')
+  const [draft, setDraft] = useState('')
+  const [partial, setPartial] = useState('')
+  const [audio, setAudio] = useState('idle')
+  const [local, setLocal] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [locked, setLocked] = useState(false)
+  const media = useRef(null)
+  const pending = useRef(null)
+  const input = useRef(null)
+  const recording = audio === 'recording'
+  const active = audio !== 'idle'
+  const review = turn?.stage === 'review'
+  const reply = spokenReply(turn)
+
+  function stopMedia() {
+    media.current?.cancel()
+    media.current = null
+    setPartial('')
+    setAudio('idle')
+  }
+
+  useEffect(() => {
+    const hide = () => { if (document.hidden) stopMedia() }
+    document.addEventListener('visibilitychange', hide)
+    return () => {
+      document.removeEventListener('visibilitychange', hide)
+      media.current?.cancel()
+      pending.current?.abort()
+    }
+  }, [])
+
+  function start(text) {
+    if (media.current || pending.current) return
+    setAudio(text ? 'loading' : 'starting')
+    setError('')
+    setLocal('')
+    media.current = farmerAudio({
+      accountId: user.id, text, onState: setAudio, onPartial: setPartial,
+      onFallback() {
+        setPartial('')
+        setLocal(text ? 'Using the backup voice, Lekha.' : 'Local transcription · Check the product and quantity carefully.')
+      },
+      onFinish(result) {
+        media.current = null
+        setAudio('idle')
+        setPartial('')
+        if (!text) {
+          setDraft(result)
+          input.current?.focus()
+        }
+      },
+      onError() {
+        stopMedia()
+        setError(text ? 'Playback unavailable. Read the reply above.' :
+          'Could not record or transcribe. Check microphone access or type your request.')
+      },
+    })
+  }
+
+  function reset() {
+    setTurn(null)
+    setSent('')
+    setDraft('')
+    setError('')
+    setLocal('')
+  }
+
+  async function send(body) {
+    if (pending.current || media.current) return
+    const controller = new AbortController()
+    pending.current = controller
+    setBusy(true)
+    setError('')
+    try {
+      const result = await farmerTurn(user, turn, body,
+        AbortSignal.any([controller.signal, AbortSignal.timeout(75000)]))
+      if (controller.signal.aborted) return
+      if (result.stage === 'discarded' && turn.stage !== 'review') {
+        reset()
+        return
+      }
+      setTurn(result)
+      setSent(body.message?.trim() ?? '')
+      setDraft('')
+      setLocal('')
+    } catch (err) {
+      if (controller.signal.aborted) return
+      if (body.decision || ['session', 'stale'].includes(err.cause)) {
+        reset()
+      }
+      if (err.cause === 'session') setLocked(true)
+      setError(body.decision === 'confirm' ? 'Could not verify the change. Check Bookings before trying again.' :
+        err.constructor === Error ? err.message : 'Connection failed. Start again if needed.')
+    } finally {
+      pending.current = null
+      setBusy(false)
+    }
+  }
+
+  return <section aria-label="Kisan voice assistant" className="space-y-3 [overflow-wrap:anywhere]">
+    {turn && <div className="space-y-3" aria-live="polite">
+      {sent && <p className="ml-auto w-fit max-w-[90%] rounded-2xl rounded-br-sm bg-[#164933] px-4 py-2 text-left text-white">{sent}</p>}
+      {!review && <div className="rounded-2xl rounded-bl-sm bg-[#eef4e4] p-4 text-left">
+        <h3 className="mb-1 text-xs font-bold tracking-widest">URVI</h3>
+        <p>{turn.reply}</p>
+        {reply && <button className={link} disabled={busy || active} onClick={() => start(reply)}>Listen to reply</button>}
+      </div>}
+      <Details turn={turn} send={send} busy={busy || active} onBookings={onBookings} />
+    </div>}
+    {!review && !locked && <>
+      {!turn && <h3 lang="hi" className="pt-2 text-xl font-semibold">बताइए, क्या मदद करूँ?</h3>}
+      <div className="flex items-center justify-center gap-2 py-2 min-[360px]:gap-5">
+        <Wave />
+        <button type="button" aria-label={labels[audio]} disabled={busy || (active && !recording)}
+          onClick={() => recording ? media.current.stop() : start()}
+          className={'grid size-20 shrink-0 place-items-center rounded-full text-white shadow-lg ring-8 disabled:opacity-60 ' +
+            (recording ? 'bg-red-700 ring-red-100' : 'bg-[#164933] ring-[#eaf1da] hover:bg-green-800')}>
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            {recording ? <rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" /> :
+              <><rect x="9" y="2" width="6" height="13" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6" /></>}
+          </svg>
+        </button>
+        <span className="rotate-180"><Wave /></span>
+      </div>
+      <div role="status" className="font-semibold">{labels[audio]}
+        {active && <button className={link} onClick={stopMedia}>Cancel</button>}
+      </div>
+      <p className="text-sm text-stone-600">Up to 30 seconds. Speech may go to ElevenLabs. Keep pickup codes in Bookings.</p>
+      {local && <p role="status" className="rounded-xl bg-amber-50 p-2 text-sm text-amber-950">{local}</p>}
+      <form className="space-y-2 text-left" onSubmit={event => { event.preventDefault(); send({ message: draft }) }}>
+        <label className="block text-sm font-semibold" htmlFor="kisan-request">Check or type your request</label>
+        <textarea id="kisan-request" rows="2" ref={input} maxLength={500} readOnly={active || busy}
+          className="block w-full rounded-xl border border-green-950/25 bg-stone-50 p-3 focus:outline-green-800"
+          placeholder="जैसे, यूरिया कहाँ मिलेगी?" value={['starting', 'recording', 'processing'].includes(audio) ? partial : draft} onChange={event => setDraft(event.target.value)} />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {turn && <button className={link} type="button" disabled={active || busy}
+            onClick={() => turn.turn_id ? send({ decision: 'discard' }) : reset()}>
+            Start over
+          </button>}
+          <button className={solid + ' ml-auto'} disabled={!draft.trim() || active || busy}>Send to URVI</button>
+        </div>
+      </form>
+    </>}
+    {busy && <p role="status">Working…</p>}
+    {error && <p role="alert" className="text-red-800">{error}</p>}
+  </section>
+}
