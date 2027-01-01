@@ -1,7 +1,20 @@
 import { openVoice } from './voice.js'
 
+// Unlock playback during the user's gesture, before waiting for the agent.
+export function preparePlayback() {
+  let context
+  try {
+    context = new AudioContext()
+    context.resume().catch(() => {})
+    return context
+  } catch {
+    context?.close().catch(() => {})
+    return null
+  }
+}
+
 // Each operation owns its media and socket, including delayed permission results.
-export function farmerAudio({ accountId, text, onState, onPartial, onFinish, onError, onFallback }) {
+export function farmerAudio({ accountId, text, playback, onState, onPartial, onFinish, onError, onFallback }) {
   let stream, context, node, socket, timer, deadline
   let closed = false
   let ending = false
@@ -44,8 +57,10 @@ export function farmerAudio({ accountId, text, onState, onPartial, onFinish, onE
 
   async function begin() {
     const recording = text === undefined
-    context = new AudioContext(recording ? { sampleRate: 16000 } : {})
+    context = playback ?? new AudioContext(recording ? { sampleRate: 16000 } : {})
+    if (!recording) deadline = setTimeout(fail, 3000)
     await context.resume()
+    if (!recording) clearTimeout(deadline)
     if (closed) return
     if (recording) {
       if (context.sampleRate !== 16000) throw new Error('Unsupported sample rate')
@@ -55,6 +70,7 @@ export function farmerAudio({ accountId, text, onState, onPartial, onFinish, onE
       if (closed) return releaseMic()
       stream.getTracks().forEach(track => { track.onended = fail })
     }
+    if (!recording) deadline = setTimeout(fail, 50000)
     const chunks = []
     socket = openVoice({
       accountId, text, onError: fail, onPartial, onFallback,
@@ -100,7 +116,7 @@ export function farmerAudio({ accountId, text, onState, onPartial, onFinish, onE
     })
   }
 
-  deadline = setTimeout(fail, 55000)
+  if (text === undefined) deadline = setTimeout(fail, 55000)
   begin().catch(fail)
   return { cancel, stop }
 }

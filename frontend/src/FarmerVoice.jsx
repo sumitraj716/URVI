@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { farmerAudio } from './farmerAudio.js'
+import { farmerAudio, preparePlayback } from './farmerAudio.js'
 import { farmerTurn, spokenReply } from './kisan.js'
 
 const solid = 'rounded-full bg-[#164933] px-5 py-3 font-semibold text-white disabled:opacity-50'
 const link = 'min-h-11 px-2 text-sm font-semibold underline underline-offset-4 disabled:opacity-50'
+const greeting = 'नमस्ते, मैं उर्वी हूँ। बताइए, क्या मदद करूँ?'
 const labels = {
   starting: 'Opening microphone…', recording: 'Stop recording', processing: 'Transcribing…',
   loading: 'Preparing audio…', playing: 'Playing reply…', idle: 'Tap to speak',
@@ -69,6 +70,8 @@ export default function FarmerVoice({ user, onBookings }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [locked, setLocked] = useState(false)
+  const [speak, setSpeak] = useState(true)
+  const prepared = useRef(null)
   const media = useRef(null)
   const pending = useRef(null)
   const input = useRef(null)
@@ -77,7 +80,13 @@ export default function FarmerVoice({ user, onBookings }) {
   const review = turn?.stage === 'review'
   const reply = spokenReply(turn)
 
+  function releasePrepared() {
+    prepared.current?.close().catch(() => {})
+    prepared.current = null
+  }
+
   function stopMedia() {
+    releasePrepared()
     media.current?.cancel()
     media.current = null
     setPartial('')
@@ -90,17 +99,18 @@ export default function FarmerVoice({ user, onBookings }) {
     return () => {
       document.removeEventListener('visibilitychange', hide)
       media.current?.cancel()
+      releasePrepared()
       pending.current?.abort()
     }
   }, [])
 
-  function start(text) {
+  function start(text, playback) {
     if (media.current || pending.current) return
     setAudio(text ? 'loading' : 'starting')
     setError('')
     setLocal('')
     media.current = farmerAudio({
-      accountId: user.id, text, onState: setAudio, onPartial: setPartial,
+      accountId: user.id, text, playback, onState: setAudio, onPartial: setPartial,
       onFallback() {
         setPartial('')
         setLocal(text ? 'Using the backup voice, Lekha.' : 'Local transcription · Check the product and quantity carefully.')
@@ -116,7 +126,7 @@ export default function FarmerVoice({ user, onBookings }) {
       },
       onError() {
         stopMedia()
-        setError(text ? 'Playback unavailable. Read the reply above.' :
+        setError(text ? 'Could not play audio. Check the tab sound and try again.' :
           'Could not record or transcribe. Check microphone access or type your request.')
       },
     })
@@ -134,6 +144,7 @@ export default function FarmerVoice({ user, onBookings }) {
     if (pending.current || media.current) return
     const controller = new AbortController()
     pending.current = controller
+    if (speak && !body.decision) prepared.current = preparePlayback()
     setBusy(true)
     setError('')
     try {
@@ -148,6 +159,17 @@ export default function FarmerVoice({ user, onBookings }) {
       setSent(body.message?.trim() ?? '')
       setDraft('')
       setLocal('')
+      const speech = spokenReply(result)
+      if (speech && speak && !document.hidden && !body.decision) {
+        if (prepared.current) {
+          const playback = prepared.current
+          prepared.current = null
+          pending.current = null
+          start(speech, playback)
+        } else {
+          setError('Automatic audio unavailable. Tap Listen to reply.')
+        }
+      }
     } catch (err) {
       if (controller.signal.aborted) return
       if (body.decision || ['session', 'stale'].includes(err.cause)) {
@@ -157,6 +179,7 @@ export default function FarmerVoice({ user, onBookings }) {
       setError(body.decision === 'confirm' ? 'Could not verify the change. Check Bookings before trying again.' :
         err.constructor === Error ? err.message : 'Connection failed. Start again if needed.')
     } finally {
+      releasePrepared()
       pending.current = null
       setBusy(false)
     }
@@ -173,6 +196,18 @@ export default function FarmerVoice({ user, onBookings }) {
       <Details turn={turn} send={send} busy={busy || active} onBookings={onBookings} />
     </div>}
     {!review && !locked && <>
+      <div className="flex flex-wrap items-center justify-center gap-x-4 text-sm">
+        <label className="flex min-h-11 items-center gap-2 font-semibold">
+          <input type="checkbox" className="size-5 accent-green-900" checked={speak} disabled={busy}
+            onChange={event => {
+              setSpeak(event.target.checked)
+              if (audio === 'loading' || audio === 'playing') stopMedia()
+            }} />
+          Speak replies
+        </label>
+        {!turn && <button type="button" className={link} disabled={busy || active}
+          onClick={() => start(greeting)}>Hear URVI</button>}
+      </div>
       {!turn && <h3 lang="hi" className="pt-2 text-xl font-semibold">बताइए, क्या मदद करूँ?</h3>}
       <div className="flex items-center justify-center gap-2 py-2 min-[360px]:gap-5">
         <Wave />
@@ -194,6 +229,7 @@ export default function FarmerVoice({ user, onBookings }) {
       {local && <p role="status" className="rounded-xl bg-amber-50 p-2 text-sm text-amber-950">{local}</p>}
       <form className="space-y-2 text-left" onSubmit={event => { event.preventDefault(); send({ message: draft }) }}>
         <label className="block text-sm font-semibold" htmlFor="kisan-request">Check or type your request</label>
+        {draft && !active && <p className="text-sm">Check your words, then tap Send to URVI.</p>}
         <textarea id="kisan-request" rows="2" ref={input} maxLength={500} readOnly={active || busy}
           className="block w-full rounded-xl border border-green-950/25 bg-stone-50 p-3 focus:outline-green-800"
           placeholder="जैसे, यूरिया कहाँ मिलेगी?" value={['starting', 'recording', 'processing'].includes(audio) ? partial : draft} onChange={event => setDraft(event.target.value)} />
