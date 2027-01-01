@@ -134,3 +134,7 @@ An explicit speaker preference for reply style and script remains a proposal pen
 ## Phase 5, step 1 — Spoken replies
 
 Enable automatic speech by default for eligible Kisan responses after an explicit send gesture. Prepare Web Audio on that gesture so waiting for the backend does not lose browser activation. Keep a session-view toggle, manual replay and a microphone-free greeting check. Preserve the existing privacy exclusions and separate transcript review.
+
+## Confirmed — One tap per Kisan voice question
+
+At the user's request, a detected pause now ends capture and submits the final text by default. This supersedes the separate Send requirement for this mode only. Reuse browser PCM frames to avoid adding a provider or sending audio elsewhere. Prepare playback during the tap and keep the existing restrictions on spoken replies. Manual stop and opt-out preserve transcript review. Voice supplies message text only. Booking and cancellation still require explicit review buttons.

@@ -1,6 +1,12 @@
 # Progress
 
-## Current milestone — Phase 5, step 1 playback fix
+## Current milestone — Phase 5, step 1 automatic voice submission
+
+[f6045cd](https://github.com/sumitraj716/URVI/commit/f6045cd9a5a2155f2b9baf4996c0de5cf6ff635d) adds pause detection, automatic submission and a manual review option in frontend/src/FarmerVoice.jsx, farmerAudio.js, speechPause.js and farmerAudio.test.js. Updated README, agent design, streaming guide, decisions, progress and evidence.
+- All 52 frontend tests and production build passed. An isolated React check with mocked speech and agent responses verified one tap, one final message and one playback.
+- No new application dependencies. Speech provider limits and recognition errors remain. Noise and long pauses can affect timing. Physical microphone and speaker verification remains pending. Check timing with real speakers before tuning. Next roadmap item remains Phase 5, step 2, the retailer dashboard.
+
+## Phase 5, step 1 playback fix
 
 [Implementation a811ad5](https://github.com/sumitraj716/URVI/commit/a811ad5db7b625bcb15cb582185c5fc17f979e70) enables automatic playback for eligible replies, a mute option and a Hindi greeting check. Updated frontend/src/FarmerVoice.jsx, farmerAudio.js, farmerAudio.test.js, README, decisions, progress and evidence.
 - All 47 frontend tests and production build passed. Verified the greeting and automatic playback after sending नमस्ते in the running in-app browser. System audio capture was unavailable, so physical speaker output remains unverified.

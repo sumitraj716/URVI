@@ -147,3 +147,9 @@ For each milestone record phase, task, development model, changes, commit refere
 ## Phase 5, step 1 — Playback correction
 
 OpenAI Codex (GPT-6) [enabled automatic playback](https://github.com/sumitraj716/URVI/commit/a811ad5db7b625bcb15cb582185c5fc17f979e70). All 47 frontend tests and the production build passed. In the in-app browser, Hear URVI and a typed नमस्ते reached playback. The automatic reply returned to idle without a second click. No microphone or business operation was used. Physical sound output could not be measured.
+
+## Phase 5, step 1 — Automatic voice submission
+
+OpenAI Codex, GPT-6 developed [f6045cd](https://github.com/sumitraj716/URVI/commit/f6045cd9a5a2155f2b9baf4996c0de5cf6ff635d). Kisan voice now detects a pause, sends the final question and reuses playback prepared by the microphone tap. Manual editing and explicit transaction review remain available.
+
+All 52 frontend tests and the production build passed. A separate local jsdom check used synthetic PCM and mocked speech and agent responses to verify one tap through playback. No live provider or physical audio test was performed for this change. Field noise and pauses can affect detection.
